@@ -217,7 +217,6 @@ PanelWindow {
 
             RowLayout {
                 Layout.fillWidth: true
-                Text { text: "AUDIO / LIVE"; color: "#00f5ff"; font.pixelSize: 9; font.bold: true; font.letterSpacing: 1.4 }
                 Item { Layout.fillWidth: true }
                 Rectangle { width: 7; height: 7; radius: 4; color: root.playbackStatus === "Playing" ? "#39ff14" : "#596477" }
                 Text { text: root.playbackStatus.toUpperCase(); color: "#a6b5c5"; font.pixelSize: 9; font.bold: true }
@@ -326,7 +325,6 @@ PanelWindow {
                 spacing: 8
                 RowLayout {
                     Layout.fillWidth: true
-                    Text { text: "PLAYLIST"; color: "#00f5ff"; font.pixelSize: 10; font.bold: true; letterSpacing: 1 }
                     Item { Layout.fillWidth: true }
                     Text {
                         text: "×"
