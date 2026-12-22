@@ -45,6 +45,7 @@ ShellRoot {
     property bool dateMode: false
     property bool mediaControlsHovered: false
     property bool mediaPopupVisible: false
+    property string mediaPlaybackStatus: "Stopped"
     property string searchQuery: ""
     property string selectedSearchPath: ""
     property int selectedSearchIndex: 0
@@ -88,6 +89,14 @@ ShellRoot {
         stdout: StdioCollector {
             onStreamFinished: shell.timeLabel = text.trim() || "--:--"
         }
+    }
+
+    // Prefer a currently playing MPRIS player; otherwise report the first player's state.
+    Process {
+        id: mediaStatusProcess
+        command: ["sh", "-lc", "player=$(playerctl -l 2>/dev/null | while IFS= read -r p; do [ \"$(playerctl -p \"$p\" status 2>/dev/null)\" = Playing ] && { printf \"%s\" \"$p\"; break; }; done); [ -n \"$player\" ] || player=$(playerctl -l 2>/dev/null | head -n1); [ -n \"$player\" ] && playerctl -p \"$player\" status 2>/dev/null || echo Stopped"]
+        running: true
+        stdout: StdioCollector { onStreamFinished: shell.mediaPlaybackStatus = text.trim() || "Stopped" }
     }
 
     // ---- Click actions ---------------------------------------------------
@@ -143,13 +152,16 @@ ShellRoot {
     Process { id: duckPuckAction; command: ["sh", "-lc", "duckPUCK"] }
     Process { id: zigduckAction; command: ["sh", "-lc", "zigduck-qt"] }
     Process { id: powerAction; command: ["wlogout"] }
-    Process {
-        id: mediaAction
-        command: ["sh", "-lc",
-            "if playerctl status >/dev/null 2>&1; then playerctl play-pause; else playlist=$(jq -r '.defaultPlaylist // \"/Pool/playlist.m3u\"' \"$HOME/.config/quickshell/media-config.json\" 2>/dev/null); [ -n \"$playlist\" ] || playlist=/Pool/playlist.m3u; mpv --playlist=\"$playlist\"; fi"]
+    Process { id: mediaAction; command: ["sh", "-lc", "player=$(playerctl -l 2>/dev/null | while IFS= read -r p; do [ \"$(playerctl -p \"$p\" status 2>/dev/null)\" = Playing ] && { printf \"%s\" \"$p\"; break; }; done); [ -n \"$player\" ] || player=$(playerctl -l 2>/dev/null | head -n1); if [ -n \"$player\" ]; then playerctl -p \"$player\" play-pause; else playlist=$(jq -r '.defaultPlaylist // \"/Pool/playlist.m3u\"' \"$HOME/.config/quickshell/media-config.json\" 2>/dev/null); [ -n \"$playlist\" ] || playlist=/Pool/playlist.m3u; mpv --playlist=\"$playlist\"; fi"] }
+    Process { id: mediaPreviousAction; command: ["sh", "-lc", "player=$(playerctl -l 2>/dev/null | while IFS= read -r p; do [ \"$(playerctl -p \"$p\" status 2>/dev/null)\" = Playing ] && { printf \"%s\" \"$p\"; break; }; done); [ -n \"$player\" ] || player=$(playerctl -l 2>/dev/null | head -n1); [ -n \"$player\" ] && playerctl -p \"$player\" previous"] }
+    Process { id: mediaNextAction; command: ["sh", "-lc", "player=$(playerctl -l 2>/dev/null | while IFS= read -r p; do [ \"$(playerctl -p \"$p\" status 2>/dev/null)\" = Playing ] && { printf \"%s\" \"$p\"; break; }; done); [ -n \"$player\" ] || player=$(playerctl -l 2>/dev/null | head -n1); [ -n \"$player\" ] && playerctl -p \"$player\" next"] }
+
+    Timer {
+        interval: 1000
+        repeat: true
+        running: true
+        onTriggered: mediaStatusProcess.running = true
     }
-    Process { id: mediaPreviousAction; command: ["sh", "-lc", "playerctl previous 2>/dev/null || true"] }
-    Process { id: mediaNextAction; command: ["sh", "-lc", "playerctl next 2>/dev/null || true"] }
 
     // Poll status periodically.
     Timer {
@@ -581,7 +593,7 @@ ShellRoot {
                 }
 
                 Text {
-                    text: "󰏤"
+                    text: shell.mediaPlaybackStatus === "Playing" ? "󰏤" : "󰐊"
                     color: playPauseMouse.containsMouse ? "#ffffff" : shell.fg
                     font.pixelSize: 15
                     scale: playPauseMouse.containsMouse ? 1.08 : 1.0
