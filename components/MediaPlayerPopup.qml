@@ -92,7 +92,10 @@ PanelWindow {
         interval: 1000
         repeat: true
         running: root.visible
-        onTriggered: positionProcess.running = true
+        onTriggered: {
+            positionProcess.running = true
+            statusProcess.running = true
+        }
     }
     Timer {
         interval: 3000
