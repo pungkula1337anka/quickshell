@@ -665,14 +665,9 @@ ShellRoot {
 
             Item { Layout.preferredWidth: 26 }
 
-                // WeatherControl was referenced here but is not present in components.
-                // Keep the center layout loadable until a weather component is added.
-                Text {
-                    text: "󰖐"
-                    color: shell.cyan
-                    font.pixelSize: 15
-                    leftPadding: 5
-                    rightPadding: 5
+                WeatherControl {
+                    foreground: shell.fg
+                    accent: shell.cyan
                 }
         }
     }
