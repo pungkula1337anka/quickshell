@@ -292,7 +292,7 @@ Item {
                 Layout.fillWidth: true
                 ColumnLayout {
                     Layout.fillWidth: true; spacing: 2
-                    Text { text: "Notification history"; color: "#cdd6f4"; font.pixelSize: configFile.adapter.historyTitleFontSize; font.bold: true }
+                    Text { text: "Notification history"; color: configFile.adapter.historyForeground; font.pixelSize: configFile.adapter.historyTitleFontSize; font.bold: true }
                     Text { text: root.history.length + " saved notifications"; color: configFile.adapter.historyMutedColor; font.pixelSize: 12 }
                 }
                 Button { text: "Clear all"; enabled: root.history.length > 0; onClicked: root.clearHistory() }
