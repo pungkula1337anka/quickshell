@@ -12,6 +12,18 @@ import Quickshell.Io
 
 Item {
     id: root
+    // Shared popup auto-hide settings (same configuration as the media player).
+    FileView {
+        id: popupAutoHideConfig
+        path: Quickshell.env("HOME") + "/.config/quickshell/media-popup-config.json"
+        watchChanges: true
+        JsonAdapter {
+            property bool autoHide: true
+            property int hideDelaySeconds: 2
+        }
+        onLoadFailed: writeAdapter()
+    }
+
     scale: calendarMouse.containsMouse ? 1.08 : 1.0
     Behavior on scale { NumberAnimation { duration: 110 } }
     property color foreground: "#cdd6f4"
@@ -69,6 +81,29 @@ Item {
         width: 280
         height: 300
         color: "transparent"
+        onVisibleChanged: {
+            if (visible && popupAutoHideConfig.adapter.autoHide)
+                calendarPopupDismissTimer.restart()
+            else
+                calendarPopupDismissTimer.stop()
+        }
+        HoverHandler {
+            id: calendarPopupHover
+            onHoveredChanged: {
+                if (hovered) calendarPopupDismissTimer.stop()
+                else if (calendarPopup.visible && popupAutoHideConfig.adapter.autoHide)
+                    calendarPopupDismissTimer.restart()
+            }
+        }
+        Timer {
+            id: calendarPopupDismissTimer
+            interval: Math.max(0, popupAutoHideConfig.adapter.hideDelaySeconds) * 1000
+            repeat: false
+            onTriggered: {
+                if (popupAutoHideConfig.adapter.autoHide && !calendarPopupHover.hovered)
+                    calendarPopup.visible = false
+            }
+        }
 
         Shortcut { sequence: "Escape"; onActivated: calendarPopup.visible = false }
 
@@ -170,6 +205,29 @@ Item {
         width: 190
         height: 142
         color: "transparent"
+        onVisibleChanged: {
+            if (visible && popupAutoHideConfig.adapter.autoHide)
+                calendarMenuDismissTimer.restart()
+            else
+                calendarMenuDismissTimer.stop()
+        }
+        HoverHandler {
+            id: calendarMenuHover
+            onHoveredChanged: {
+                if (hovered) calendarMenuDismissTimer.stop()
+                else if (calendarMenu.visible && popupAutoHideConfig.adapter.autoHide)
+                    calendarMenuDismissTimer.restart()
+            }
+        }
+        Timer {
+            id: calendarMenuDismissTimer
+            interval: Math.max(0, popupAutoHideConfig.adapter.hideDelaySeconds) * 1000
+            repeat: false
+            onTriggered: {
+                if (popupAutoHideConfig.adapter.autoHide && !calendarMenuHover.hovered)
+                    calendarMenu.visible = false
+            }
+        }
 
         Shortcut { sequence: "Escape"; onActivated: calendarMenu.visible = false }
 
