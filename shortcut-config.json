@@ -1,24 +1,36 @@
 {
+  "idleOpacity": 12,
   "shortcuts": [
     {
-      "text": "Home",
-      "icon": "󰋜",
-      "path": "~"
+      "text": "DOTFILES",
+      "icon": "󰉋",
+      "command": "$FILE_MANAGER",
+      "path": "~/dotfiles"
     },
     {
-      "text": "Documents",
-      "icon": "󰈙",
-      "path": "~/Documents"
+      "text": "FLAKE",
+      "icon": "󱄅",
+      "command": "$EDITOR",
+      "path": "~/dotfiles/flake.nix"
     },
     {
-      "text": "Downloads",
-      "icon": "󰇚",
-      "path": "~/Downloads"
-    },
-    {
-      "text": "Pictures",
-      "icon": "󰉏",
-      "path": "~/Pictures"
+      "text": "Projects",
+      "icon": "󰉋",
+      "path": "~/Projects",
+      "children": [
+        {
+          "text": "Project 1",
+          "icon": "󰉋",
+          "command": "$FILE_MANAGER",
+          "path": "~/Projects/project1"
+        },
+        {
+          "text": "Project 2",
+          "icon": "󰉋",
+          "command": "$FILE_MANAGER",
+          "path": "~/Projects/project2"
+        }
+      ]
     }
   ]
 }
