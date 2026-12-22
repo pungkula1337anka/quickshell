@@ -15,6 +15,8 @@ import "../components"
 ShellRoot {
     id: shell
 
+    NotificationCenter { id: notificationCenter }
+
     WorkspaceOverview {
         id: workspaceOverview
         backgroundColor: shell.bg
@@ -34,7 +36,7 @@ ShellRoot {
     readonly property color red: "#f38ba8"
     readonly property color surface: "#313244"
 
-    property string notificationCount: "󰂚 --"
+    property string notificationCount: "󰂚 0"
     property string vpnIcon: "󰦞"
     property string vpnTip: "VPN disconnected"
     property string networkLabel: "󰤭 Offline"
@@ -44,15 +46,6 @@ ShellRoot {
     property string searchQuery: ""
 
     // ---- Status commands -------------------------------------------------
-    Process {
-        id: notificationProcess
-        command: ["sh", "-lc", "makoctl history 2>/dev/null | grep -c '^Notification'"]
-        running: true
-        stdout: StdioCollector {
-            onStreamFinished: shell.notificationCount = "󰂚 " + (text.trim() || "0")
-        }
-    }
-
     Process {
         id: vpnProcess
         command: ["sh", "-lc", "ifaces=$(ip -o link show type wireguard 2>/dev/null | awk -F': ' '{print $2}'); if [ -n \"$ifaces\" ]; then printf 'UP|%s' \"$(printf '%s\\n' \"$ifaces\" | head -n1)\"; else printf 'DOWN|' ; fi"]
@@ -101,8 +94,6 @@ ShellRoot {
     Process { id: duckPuckAction; command: ["sh", "-lc", "duckPUCK"] }
     Process { id: zigduckAction; command: ["sh", "-lc", "zigduck-qt"] }
     Process { id: powerAction; command: ["wlogout"] }
-    Process { id: makoRestoreAction; command: ["sh", "-lc", "n=$(makoctl history 2>/dev/null | grep -c '^Notification'); for ((i=0; i<n; i++)); do makoctl restore; done"] }
-    Process { id: makoClearAction; command: ["sh", "-lc", "makoctl dismiss --all --no-history; pkill mako; mako >/dev/null 2>&1 &"] }
     Process { id: mediaAction; command: ["sh", "-lc", "playerctl play-pause 2>/dev/null || true"] }
     Process { id: mediaPreviousAction; command: ["sh", "-lc", "playerctl previous 2>/dev/null || true"] }
     Process { id: mediaNextAction; command: ["sh", "-lc", "playerctl next 2>/dev/null || true"] }
@@ -113,7 +104,6 @@ ShellRoot {
         repeat: true
         running: true
         onTriggered: {
-            notificationProcess.running = true
             vpnProcess.running = true
             networkProcess.running = true
             clockProcess.running = true
@@ -575,7 +565,7 @@ ShellRoot {
                 Text {
                     id: notificationText
                     anchors.centerIn: parent
-                    text: shell.notificationCount
+                    text: "󰂚 " + notificationCenter.history.length
                     color: shell.fg
                     font.pixelSize: 13
                 }
@@ -583,10 +573,8 @@ ShellRoot {
                     id: notificationMouse
                     anchors.fill: parent
                     hoverEnabled: true
-                    acceptedButtons: Qt.LeftButton | Qt.RightButton
-                    onClicked: mouse.button === Qt.RightButton
-                               ? makoClearAction.running = true
-                               : makoRestoreAction.running = true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: notificationCenter.openHistory()
                 }
             }
 
