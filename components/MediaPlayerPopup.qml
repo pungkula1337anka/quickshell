@@ -1,6 +1,7 @@
 // Compact, LVGL-inspired MPRIS player popup for DuckBar.
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Controls
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Io
@@ -29,7 +30,7 @@ PanelWindow {
         right: true
     }
     margins.top: 40
-    height: 300
+    height: 470
     exclusiveZone: 0
     color: "transparent"
     focusable: false
