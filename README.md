@@ -17,7 +17,7 @@ The panel expects these commands to be available in `PATH`:
 - `brightnessctl`, `hyprsunset`
 - `curl` (weather lookup through wttr.in)
 - `gnome-calendar`, `zenity` (calendar and ICS file picker)
-- `paplay` (optional custom notification sound), `playerctl`, `wlogout`
+- `mpv` (notification sound playback), `playerctl`, `wlogout`
 - Existing optional DuckBar commands: `yo`, `duckPUCK`, `zigduck-cli`, `zigduck-qt`, `jq`
 
 Some indicators are optional, if a command is absent, its status may show as unavailable.
@@ -38,4 +38,28 @@ QuickShell owns the desktop notification D-Bus service through Quickshell.Servic
 
 Notification history is stored at ~/.config/quickshell/notification-history.json. The history viewer is a regular Qt Quick top-level window, not a layer-shell panel, so Hyprland can manage, move, resize, focus, and assign it to workspaces like the weather, network, and calendar windows. Its window title is "Quack Notification History".
 
-To customize notification audio, set soundFile in components/NotificationCenter.qml to a local audio file. Set it to an empty string to disable sound. Add application names or desktop-entry IDs to excludedApps / excludedDesktopEntries in that file to keep matching notifications out of history; they still appear as live popups.
+Notification popups use a Wayland layer-shell overlay (OSD style), not normal Hyprland windows. The popup timer pauses while the pointer is over the notification and resumes when the pointer leaves.
+
+Copy the example settings file into your Quickshell config directory:
+
+```sh
+cp notification-config.json ~/.config/quickshell/notification-config.json
+```
+
+Edit `~/.config/quickshell/notification-config.json` to customize notifications. Changes are read at startup; restart Quickshell after editing. Available settings:
+
+| Key | Purpose |
+| --- | --- |
+| `soundFile` | Audio file played for each notification; empty string disables sound |
+| `excludedApps` | App names excluded from history |
+| `excludedDesktopEntries` | Desktop-entry IDs excluded from history |
+| `excludeTransient` | Exclude transient notifications from history |
+| `timeout` | Popup display time in milliseconds |
+| `historyLimit` | Maximum number of saved notifications |
+| `popupWidth`, `popupHeight` | Popup dimensions in pixels |
+| `popupTop`, `popupRight` | Popup offset from the top-right screen corner |
+| `popupRadius`, `popupPadding`, `popupSpacing` | Popup corner radius, inner padding and layout spacing |
+| `background`, `foreground`, `bodyColor`, `appColor`, `mutedColor` | Popup colors |
+| `borderColor`, `urgentBorderColor` | Normal and urgent popup border colors |
+
+Applications excluded from history are still shown as live popups.
