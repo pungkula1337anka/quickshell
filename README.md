@@ -61,9 +61,9 @@ playlist. If this repository is not already `~/.config/quickshell`, copy
 ### Left-side file shortcuts
 
 DuckBar includes an optional vertical shortcut panel on the left side of the screen.
-It opens each configured file or directory with the system default handler via
-`xdg-open`. The panel reads `~/.config/quickshell/shortcut-config.json` and
-reloads the file when it changes.
+It reads `~/.config/quickshell/shortcut-config.json` and reloads the file when
+it changes. The panel is transparent, stays faint until hovered, and grows only
+as tall as its entries.
 
 If this checkout is not already `~/.config/quickshell`, copy the example file:
 
@@ -71,29 +71,54 @@ If this checkout is not already `~/.config/quickshell`, copy the example file:
 cp /path/to/quickshell/shortcut-config.json ~/.config/quickshell/shortcut-config.json
 ```
 
-Configure the list with a display label (`text`), a Nerd Font icon (`icon`),
-and a filesystem path (`path`). The panel is transparent, stays very faint until
-the pointer hovers over it, and grows only as tall as the configured entries.
-Click an entry to open its path. To create expandable folders, add an optional
-`children` array; clicking a parent with children expands or collapses its tree:
+Each shortcut has a display label (`text`), Nerd Font icon (`icon`), and
+filesystem `path`. An optional `command` selects how that path is opened:
+
+- Omit `command` (or use `xdg-open`) to open with the system default handler.
+- Use `"$FILE_MANAGER"` to launch the executable named by the `FILE_MANAGER`
+  environment variable; if unset, it falls back to `xdg-open`.
+- Use `"$EDITOR"` to launch the executable named by the `EDITOR` environment
+  variable; if unset, it falls back to `vi`.
+
+The optional top-level `idleOpacity` value sets the panel's opacity while idle,
+as a percentage from 0 to 100. Hovering always raises it to full opacity.
+
+Entries may have a `children` array to create expandable folders. Clicking a
+parent expands or collapses its children; clicking a leaf opens its path. For
+example:
 
 ```json
 {
+  "idleOpacity": 12,
   "shortcuts": [
-    { "text": "Home", "icon": "󰋜", "path": "~" },
+    {
+      "text": "DOTFILES",
+      "icon": "󰉋",
+      "command": "$FILE_MANAGER",
+      "path": "~/dotfiles"
+    },
+    {
+      "text": "FLAKE",
+      "icon": "󱄅",
+      "command": "$EDITOR",
+      "path": "~/dotfiles/flake.nix"
+    },
     {
       "text": "Projects",
       "icon": "󰉋",
       "path": "~/Projects",
       "children": [
-        { "text": "App", "icon": "󰈙", "path": "~/Projects/App" },
         {
-          "text": "Work",
+          "text": "Project 1",
           "icon": "󰉋",
-          "path": "~/Projects/Work",
-          "children": [
-            { "text": "Notes", "icon": "󰈙", "path": "~/Projects/Work/Notes" }
-          ]
+          "command": "$FILE_MANAGER",
+          "path": "~/Projects/project1"
+        },
+        {
+          "text": "Project 2",
+          "icon": "󰉋",
+          "command": "$FILE_MANAGER",
+          "path": "~/Projects/project2"
         }
       ]
     }
@@ -101,10 +126,9 @@ Click an entry to open its path. To create expandable folders, add an optional
 }
 ```
 
-Paths may be absolute or start with `~/` or `$HOME/`. Add, remove, or reorder
-entries in the array to customize the panel. Entries without `children` open
-their path directly. Restart Quickshell after changing the QML files; JSON
-changes are watched automatically.
+Paths may be absolute or start with `~/` or `$HOME/`. Add, remove, or
+reorder entries in the array to customize the panel. Restart Quickshell after
+changing QML files; JSON changes are watched automatically.
 
 ### Calendar files
 
