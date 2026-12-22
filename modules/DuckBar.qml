@@ -50,6 +50,19 @@ ShellRoot {
     property string selectedSearchPath: ""
     property int selectedSearchIndex: 0
 
+    // Media popup auto-hide settings (created with defaults on first launch).
+    FileView {
+        id: mediaPopupConfig
+        path: Quickshell.env("HOME") + "/.config/quickshell/media-popup-config.json"
+        watchChanges: true
+        JsonAdapter {
+            id: mediaPopupSettings
+            property bool autoHide: true
+            property int hideDelaySeconds: 2
+        }
+        onLoadFailed: writeAdapter()
+    }
+
     // ---- Status commands -------------------------------------------------
     Process {
         id: vpnProcess
@@ -110,17 +123,19 @@ ShellRoot {
         visible: shell.mediaPopupVisible
         onHoverChanged: isHovered => {
             if (isHovered) mediaPopupDismissTimer.stop()
-            else if (!shell.mediaControlsHovered && shell.mediaPopupVisible)
+            else if (!shell.mediaControlsHovered && shell.mediaPopupVisible
+                    && mediaPopupSettings.autoHide)
                 mediaPopupDismissTimer.restart()
         }
     }
 
     Timer {
         id: mediaPopupDismissTimer
-        interval: 2000
+        interval: Math.max(0, mediaPopupSettings.hideDelaySeconds) * 1000
         repeat: false
         onTriggered: {
-            if (!shell.mediaControlsHovered && !mediaPlayerPopup.hovered)
+            if (mediaPopupSettings.autoHide
+                    && !shell.mediaControlsHovered && !mediaPlayerPopup.hovered)
                 shell.mediaPopupVisible = false
         }
     }
@@ -133,7 +148,10 @@ ShellRoot {
 
     function leaveMediaControls() {
         mediaControlsHovered = false
-        mediaPopupDismissTimer.restart()
+        if (mediaPopupSettings.autoHide)
+            mediaPopupDismissTimer.restart()
+        else
+            mediaPopupDismissTimer.stop()
     }
 
     SearchResults {
