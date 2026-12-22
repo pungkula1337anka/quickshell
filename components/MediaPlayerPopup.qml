@@ -163,13 +163,12 @@ PanelWindow {
                 Layout.preferredWidth: 132
                 Layout.preferredHeight: 132
 
-                // Keep the artwork clean and place four upright spectrum bars beside it.
+                // Frame the cover with spectrum bars on all four sides.
                 Image {
                     id: coverArt
-                    anchors.left: parent.left
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 104
-                    height: 104
+                    anchors.centerIn: parent
+                    width: 88
+                    height: 88
                     source: root.artUrl
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
@@ -177,34 +176,90 @@ PanelWindow {
                     visible: status === Image.Ready
                 }
                 Rectangle {
-                    anchors.left: parent.left
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 104
-                    height: 104
+                    anchors.centerIn: parent
+                    width: 88
+                    height: 88
                     color: "#202b37"
                     visible: coverArt.status !== Image.Ready
                     Text { anchors.centerIn: parent; text: "♫"; color: "#86d9d0"; font.pixelSize: 42 }
                 }
 
-                Item {
+                // Top edge: vertical bars grow down toward the artwork.
+                Row {
+                    anchors.top: parent.top
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: 104
+                    height: 18
+                    spacing: 20
+                    Repeater {
+                        model: 4
+                        delegate: Rectangle {
+                            required property int index
+                            width: 11
+                            height: Math.max(4, 18 * root.spectrumLevels[index] / 100)
+                            anchors.bottom: parent.bottom
+                            radius: 3
+                            color: ["#72d6cf", "#91c9ef", "#c5a6f5", "#f5c2e7"][index]
+                        }
+                    }
+                }
+
+                // Bottom edge: vertical bars grow up toward the artwork.
+                Row {
+                    anchors.bottom: parent.bottom
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: 104
+                    height: 18
+                    spacing: 20
+                    Repeater {
+                        model: 4
+                        delegate: Rectangle {
+                            required property int index
+                            width: 11
+                            height: Math.max(4, 18 * root.spectrumLevels[index] / 100)
+                            anchors.top: parent.top
+                            radius: 3
+                            color: ["#72d6cf", "#91c9ef", "#c5a6f5", "#f5c2e7"][index]
+                        }
+                    }
+                }
+
+                // Left edge: horizontal bars grow right toward the artwork.
+                Column {
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 18
+                    height: 104
+                    spacing: 20
+                    Repeater {
+                        model: 4
+                        delegate: Rectangle {
+                            required property int index
+                            width: Math.max(4, 18 * root.spectrumLevels[index] / 100)
+                            height: 11
+                            anchors.left: parent.left
+                            radius: 3
+                            color: ["#72d6cf", "#91c9ef", "#c5a6f5", "#f5c2e7"][index]
+                        }
+                    }
+                }
+
+                // Right edge: horizontal bars grow left toward the artwork.
+                Column {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 20
+                    width: 18
                     height: 104
-                    Row {
-                        anchors.fill: parent
-                        anchors.bottom: parent.bottom
-                        spacing: 2
-                        Repeater {
-                            model: 4
-                            delegate: Rectangle {
-                                required property int index
-                                width: 3.5
-                                height: Math.max(8, 100 * root.spectrumLevels[index] / 100)
-                                anchors.bottom: parent.bottom
-                                radius: 2
-                                color: ["#72d6cf", "#91c9ef", "#c5a6f5", "#f5c2e7"][index]
-                            }
+                    spacing: 20
+                    Repeater {
+                        model: 4
+                        delegate: Rectangle {
+                            required property int index
+                            width: Math.max(4, 18 * root.spectrumLevels[index] / 100)
+                            height: 11
+                            anchors.right: parent.right
+                            radius: 3
+                            color: ["#72d6cf", "#91c9ef", "#c5a6f5", "#f5c2e7"][index]
                         }
                     }
                 }
