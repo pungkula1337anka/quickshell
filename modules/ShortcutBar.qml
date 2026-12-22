@@ -142,7 +142,6 @@ Item {
         implicitWidth: 62
         implicitHeight: contentColumn.implicitHeight + 12
         color: "transparent"
-        opacity: barHover.hovered ? 1.0 : 0.12
         exclusiveZone: 0
         WlrLayershell.layer: WlrLayer.Top
         WlrLayershell.namespace: "duckbar-shortcuts"
@@ -161,6 +160,11 @@ Item {
             }
             width: 50
             spacing: 3
+            opacity: barHover.hovered ? 1.0 : 0.12
+
+            Behavior on opacity {
+                NumberAnimation { duration: 140 }
+            }
 
             Repeater {
                 model: shortcutConfig.adapter.shortcuts || []
