@@ -288,10 +288,14 @@ Item {
         minimumHeight: configFile.adapter.historyMinHeight
         color: "transparent"
         onVisibleChanged: {
-            if (visible && popupAutoHideConfig.adapter.autoHide)
-                historyDismissTimer.restart()
-            else
+            if (visible) {
+                raise()
+                requestActivate()
+                if (popupAutoHideConfig.adapter.autoHide)
+                    historyDismissTimer.restart()
+            } else {
                 historyDismissTimer.stop()
+            }
         }
         HoverHandler {
             id: historyWindowHover
@@ -308,12 +312,6 @@ Item {
             onTriggered: {
                 if (popupAutoHideConfig.adapter.autoHide && !historyWindowHover.hovered)
                     historyWindow.visible = false
-            }
-        }
-        onVisibleChanged: {
-            if (visible) {
-                raise()
-                requestActivate()
             }
         }
         Shortcut { sequence: "Escape"; onActivated: historyWindow.visible = false }
