@@ -79,6 +79,7 @@ Item {
             property var history: []
         }
         onLoaded: root.history = historyAdapter.history || []
+        onLoadFailed: writeAdapter()
         onAdapterUpdated: writeAdapter()
     }
 
@@ -98,6 +99,8 @@ Item {
         flags: Qt.FramelessWindowHint
         width: 560
         height: 230
+        x: Screen.width - width - 24
+        y: 48
         color: "transparent"
         Rectangle {
             anchors.fill: parent
