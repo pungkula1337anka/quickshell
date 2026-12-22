@@ -275,19 +275,15 @@ PanelWindow {
                             { glyph: "󰝚", tint: "#00e5ff", action: "playlist" },
                             { glyph: "󰆴", tint: "#ff7188", action: "remove" }
                         ]
-                        delegate: Rectangle {
+                        delegate: Item {
                             required property var modelData
                             Layout.fillWidth: true
                             height: 42
-                            radius: 9
-                            color: "#202b3a"
-                            border.width: 1
-                            border.color: "#3b4b60"
                             Text {
                                 anchors.centerIn: parent
                                 text: modelData.glyph
                                 color: modelData.tint
-                                font.pixelSize: 25
+                                font.pixelSize: 34
                             }
                             MouseArea {
                                 anchors.fill: parent
@@ -315,19 +311,15 @@ PanelWindow {
                             { glyph: root.playbackStatus === "Playing" ? "󰏤" : "󰐊", action: "toggle" },
                             { glyph: "󰒭", action: "next" }
                         ]
-                        delegate: Rectangle {
+                        delegate: Item {
                             required property var modelData
                             Layout.fillWidth: true
                             height: 46
-                            radius: 9
-                            color: modelData.action === "toggle" ? "#123d55" : "#202b3a"
-                            border.width: modelData.action === "toggle" ? 1.5 : 1
-                            border.color: modelData.action === "toggle" ? "#00e5ff" : "#3b4b60"
                             Text {
                                 anchors.centerIn: parent
                                 text: modelData.glyph
-                                color: "#edf5ff"
-                                font.pixelSize: modelData.action === "toggle" ? 27 : 24
+                                color: modelData.action === "toggle" ? "#00e5ff" : "#edf5ff"
+                                font.pixelSize: modelData.action === "toggle" ? 38 : 34
                             }
                             MouseArea {
                                 anchors.fill: parent
