@@ -11,6 +11,7 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import Quickshell.Io
 import "../components"
+import "."
 
 ShellRoot {
     id: shell
