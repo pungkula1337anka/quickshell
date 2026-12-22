@@ -44,18 +44,17 @@ PanelWindow {
     Process {
         id: metadataProcess
         command: ["sh", "-lc",
-            "playerctl metadata --format '{{title}}|~|{{artist}}|~|{{album}}|~|{{status}}|~|{{mpris:length}}' 2>/dev/null || true"]
+            "playerctl metadata --format '{{title}}|~|{{artist}}|~|{{album}}|~|{{mpris:length}}' 2>/dev/null || true"]
         running: true
         stdout: StdioCollector {
             onStreamFinished: {
                 const fields = text.trim().split("|~|")
-                if (fields.length >= 4) {
+                if (fields.length >= 3) {
                     root.trackTitle = fields[0] || "Unknown track"
                     root.trackArtist = fields[1] || "Unknown artist"
                     root.trackAlbum = fields[2] || ""
-                    root.playbackStatus = fields[3] || "Stopped"
-                    root.trackLength = fields.length > 4
-                        ? Math.floor(Number(fields[4]) / 1000000) || 0 : 0
+                    root.trackLength = fields.length > 3
+                        ? Math.floor(Number(fields[3]) / 1000000) || 0 : 0
                 } else {
                     root.trackTitle = "Nothing playing"
                     root.trackArtist = "Start playback to see media"
@@ -65,6 +64,15 @@ PanelWindow {
                     root.position = 0
                 }
             }
+        }
+    }
+
+    Process {
+        id: statusProcess
+        command: ["playerctl", "status"]
+        running: true
+        stdout: StdioCollector {
+            onStreamFinished: root.playbackStatus = text.trim() || "Stopped"
         }
     }
 
