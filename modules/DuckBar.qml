@@ -50,7 +50,9 @@ ShellRoot {
         }
     }
 
-    ShortcutBar { id: shortcutBar }\n\n    NotificationCenter { id: notificationCenter }
+    ShortcutBar { id: shortcutBar }
+
+    NotificationCenter { id: notificationCenter }
 
     WorkspaceOverview {
         id: workspaceOverview
