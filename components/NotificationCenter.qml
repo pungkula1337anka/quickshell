@@ -47,7 +47,10 @@ Item {
         historyFile.writeAdapter()
     }
     function openHistory() {
-        historyWindow.visible = true
+        // Explicitly show and raise the native toplevel. Setting visible alone
+        // can leave an already-created Qt window behind another surface.
+        historyWindow.show()
+        historyWindow.raise()
         historyWindow.requestActivate()
     }
 
@@ -158,12 +161,20 @@ Item {
         id: historyWindow
         visible: false
         title: "Quack Notification History"
-        flags: Qt.FramelessWindowHint
+        flags: Qt.Window | Qt.FramelessWindowHint
+        x: Math.max(0, (Screen.width - width) / 2)
+        y: Math.max(0, (Screen.height - height) / 2)
         width: 720
         height: 820
         minimumWidth: 520
         minimumHeight: 420
         color: "transparent"
+        onVisibleChanged: {
+            if (visible) {
+                raise()
+                requestActivate()
+            }
+        }
         Shortcut { sequence: "Escape"; onActivated: historyWindow.visible = false }
         Rectangle {
             anchors.fill: parent
