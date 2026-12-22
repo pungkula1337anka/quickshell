@@ -162,6 +162,28 @@ PanelWindow {
             anchors.margins: 12
             spacing: 4
 
+
+            RowLayout {
+                Layout.fillWidth: true
+                Item { Layout.fillWidth: true }
+                Rectangle { width: 7; height: 7; radius: 4; color: root.playbackStatus === "Playing" ? "#39ff14" : "#596477" }
+                Text { text: root.playbackStatus.toUpperCase(); color: "#a6b5c5"; font.pixelSize: 9; font.bold: true }
+            }
+            Text { Layout.fillWidth: true; text: root.trackTitle; color: "#edf2f7"; font.pixelSize: 16; font.bold: true; elide: Text.ElideRight }
+            Text { Layout.fillWidth: true; text: root.trackArtist + (root.trackAlbum.length ? "  ·  " + root.trackAlbum : ""); color: "#91a0b3"; font.pixelSize: 10; elide: Text.ElideRight }
+            Rectangle {
+                Layout.fillWidth: true
+                height: 4
+                radius: 2
+                color: "#25354d"
+                Rectangle { width: parent.width * root.progress; height: parent.height; radius: 2; color: "#72d6cf" }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Text { text: root.formatTime(root.position); color: "#7f8da1"; font.pixelSize: 9; font.family: "monospace" }
+                Item { Layout.fillWidth: true }
+                Text { text: root.trackLength > 0 ? root.formatTime(root.trackLength) : "--:--"; color: "#7f8da1"; font.pixelSize: 9; font.family: "monospace" }
+            }
             Item {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.preferredWidth: 240
@@ -215,27 +237,6 @@ PanelWindow {
                 }
             }
 
-            RowLayout {
-                Layout.fillWidth: true
-                Item { Layout.fillWidth: true }
-                Rectangle { width: 7; height: 7; radius: 4; color: root.playbackStatus === "Playing" ? "#39ff14" : "#596477" }
-                Text { text: root.playbackStatus.toUpperCase(); color: "#a6b5c5"; font.pixelSize: 9; font.bold: true }
-            }
-            Text { Layout.fillWidth: true; text: root.trackTitle; color: "#edf2f7"; font.pixelSize: 16; font.bold: true; elide: Text.ElideRight }
-            Text { Layout.fillWidth: true; text: root.trackArtist + (root.trackAlbum.length ? "  ·  " + root.trackAlbum : ""); color: "#91a0b3"; font.pixelSize: 10; elide: Text.ElideRight }
-            Rectangle {
-                Layout.fillWidth: true
-                height: 4
-                radius: 2
-                color: "#25354d"
-                Rectangle { width: parent.width * root.progress; height: parent.height; radius: 2; color: "#72d6cf" }
-            }
-            RowLayout {
-                Layout.fillWidth: true
-                Text { text: root.formatTime(root.position); color: "#7f8da1"; font.pixelSize: 9; font.family: "monospace" }
-                Item { Layout.fillWidth: true }
-                Text { text: root.trackLength > 0 ? root.formatTime(root.trackLength) : "--:--"; color: "#7f8da1"; font.pixelSize: 9; font.family: "monospace" }
-            }
             RowLayout {
                 Layout.alignment: Qt.AlignHCenter
                 spacing: 12
