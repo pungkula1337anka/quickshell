@@ -10,7 +10,7 @@ import Quickshell.Services.Notifications
 Item {
     id: root
     property var history: []
-    property string soundFile: Quickshell.env("HOME") + "/.config/quickshell/notification.wav"
+    property string soundFile: "/home/pungkula/dotfiles/modules/themes/sounds/relax.mp3"
     property var excludedApps: []
     property var excludedDesktopEntries: []
     property var latest: null
@@ -68,7 +68,10 @@ Item {
             if (root.soundFile.length > 0) soundProcess.running = true
         }
     }
-    Process { id: soundProcess; command: ["paplay", root.soundFile] }
+    Process {
+        id: soundProcess
+        command: ["mpv", "--no-video", "--really-quiet", "--force-window=no", root.soundFile]
+    }
 
     FileView {
         id: historyFile
