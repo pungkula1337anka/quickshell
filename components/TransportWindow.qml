@@ -6,7 +6,7 @@ import QtQuick.Layouts
 Window {
     id: root
     visible: false
-    title: "Resa"
+    title: "Quack TrafikLab"
     flags: Qt.FramelessWindowHint
     width: 440
     height: 280
