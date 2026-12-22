@@ -162,9 +162,12 @@ PanelWindow {
             Item {
                 Layout.preferredWidth: 132
                 Layout.preferredHeight: 132
+
+                // Keep the artwork clean and place four upright spectrum bars beside it.
                 Image {
                     id: coverArt
-                    anchors.centerIn: parent
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
                     width: 104
                     height: 104
                     source: root.artUrl
@@ -174,17 +177,37 @@ PanelWindow {
                     visible: status === Image.Ready
                 }
                 Rectangle {
-                    anchors.centerIn: parent
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
                     width: 104
                     height: 104
                     color: "#202b37"
                     visible: coverArt.status !== Image.Ready
                     Text { anchors.centerIn: parent; text: "♫"; color: "#86d9d0"; font.pixelSize: 42 }
                 }
-                Rectangle { anchors.left: parent.left; anchors.leftMargin: 10; anchors.verticalCenter: parent.verticalCenter; width: 5; height: Math.max(8, 92 * root.spectrumLevels[0] / 100); radius: 3; color: "#72d6cf" }
-                Rectangle { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; width: 5; height: Math.max(8, 92 * root.spectrumLevels[1] / 100); radius: 3; color: "#91c9ef" }
-                Rectangle { anchors.top: parent.top; anchors.topMargin: 10; anchors.horizontalCenter: parent.horizontalCenter; width: Math.max(8, 92 * root.spectrumLevels[2] / 100); height: 5; radius: 3; color: "#c5a6f5" }
-                Rectangle { anchors.bottom: parent.bottom; anchors.bottomMargin: 10; anchors.horizontalCenter: parent.horizontalCenter; width: Math.max(8, 92 * root.spectrumLevels[3] / 100); height: 5; radius: 3; color: "#f5c2e7" }
+
+                Item {
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 20
+                    height: 104
+                    Row {
+                        anchors.fill: parent
+                        anchors.bottom: parent.bottom
+                        spacing: 2
+                        Repeater {
+                            model: 4
+                            delegate: Rectangle {
+                                required property int index
+                                width: 3.5
+                                height: Math.max(8, 100 * root.spectrumLevels[index] / 100)
+                                anchors.bottom: parent.bottom
+                                radius: 2
+                                color: ["#72d6cf", "#91c9ef", "#c5a6f5", "#f5c2e7"][index]
+                            }
+                        }
+                    }
+                }
             }
             ColumnLayout {
                 Layout.fillWidth: true
