@@ -203,7 +203,11 @@ PanelWindow {
                         width: barLength
                         height: 6
                         radius: 3
-                        color: ["#72d6cf", "#91c9ef", "#c5a6f5", "#f5c2e7"][index % 4]
+                        // Full-spectrum neon rainbow; louder audio pushes the hue further.
+                        color: Qt.hsva((index / 48 + level * 0.38) % 1, 0.96, 1.0, 1.0)
+                        Behavior on color {
+                            ColorAnimation { duration: 130 }
+                        }
                         x: 120 + Math.cos(angle) * (44 + barLength / 2) - width / 2
                         y: 120 + Math.sin(angle) * (44 + barLength / 2) - height / 2
                         rotation: angle * 180 / Math.PI
