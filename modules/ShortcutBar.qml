@@ -137,7 +137,7 @@ Item {
         }
         margins {
             left: 8
-            top: 42
+            top: 10
         }
         implicitWidth: 62
         implicitHeight: contentColumn.implicitHeight + 12
