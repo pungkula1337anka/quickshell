@@ -58,131 +58,122 @@ Item {
         }
     }
 
-    Window {
-        id: resultsWindow
-        visible: root.query.length > 0
-        title: "Quack Search"
-        flags: Qt.FramelessWindowHint
-        width: 460
-        height: 390
-        minimumWidth: 340
-        minimumHeight: 180
-        color: "transparent"
-        x: root.anchorItem ? root.anchorItem.mapToGlobal(Qt.point(0, root.anchorItem.height + 7)).x : 0
-        y: root.anchorItem ? root.anchorItem.mapToGlobal(Qt.point(0, root.anchorItem.height + 7)).y : 0
+    x: root.anchorItem ? root.anchorItem.mapToGlobal(Qt.point(0, root.anchorItem.height + 7)).x : 0
+    y: root.anchorItem ? root.anchorItem.mapToGlobal(Qt.point(0, root.anchorItem.height + 7)).y : 0
 
-        Shortcut {
-            sequence: "Escape"
-            onActivated: resultsWindow.visible = false
-        }
+    Shortcut {
+        sequence: "Escape"
+        onActivated: root.visible = false
+    }
 
-        Rectangle {
-            anchors.fill: parent
-            radius: 16
-            color: "#1e1e2e"
-            border.color: "#554b89b4"
-            border.width: 1
-        }
+    Rectangle {
+        anchors.fill: parent
+        radius: 16
+        color: "#1e1e2e"
+        border.color: "#554b89b4"
+        border.width: 1
+    }
 
-        ColumnLayout {
-            anchors.fill: parent
-            anchors.margins: 16
-            spacing: 10
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: 16
+        spacing: 10
 
-            RowLayout {
-                Layout.fillWidth: true
-                Text {
-                    text: "Search results"
-                    color: "#cdd6f4"
-                    font.pixelSize: 16
-                    font.bold: true
-                }
-                Item { Layout.fillWidth: true }
-                Text {
-                    text: root.results.length + (root.results.length === 1 ? " result" : " results")
-                    color: "#6c7086"
-                    font.pixelSize: 11
-                }
-            }
-
-            Rectangle {
-                Layout.fillWidth: true
-                height: 1
-                color: "#45475a"
-            }
-
-            ListView {
-                id: resultList
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                clip: true
-                spacing: 5
-                model: root.results
-                currentIndex: root.selectedIndex
-
-                delegate: Rectangle {
-                    required property string modelData
-                    required property int index
-                    width: resultList.width
-                    height: 52
-                    radius: 9
-                    color: index === root.selectedIndex ? "#35384d" : resultMouse.containsMouse ? "#303246" : "#242436"
-                    border.color: index === root.selectedIndex ? "#89dceb" : "#38394e"
-                    border.width: index === root.selectedIndex ? 1 : 0
-
-                    Column {
-                        anchors.fill: parent
-                        anchors.leftMargin: 12
-                        anchors.rightMargin: 12
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 3
-                        Text {
-                            width: parent.width
-                            text: modelData.split("/").pop()
-                            color: "#cdd6f4"
-                            font.pixelSize: 13
-                            font.bold: true
-                            elide: Text.ElideRight
-                        }
-                        Text {
-                            width: parent.width
-                            text: modelData.substring(0, Math.max(0, modelData.lastIndexOf("/")))
-                            color: "#6c7086"
-                            font.pixelSize: 10
-                            elide: Text.ElideMiddle
-                        }
-                    }
-
-                    MouseArea {
-                        id: resultMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onEntered: root.selectedIndex = index
-                        onClicked: root.openRequested(modelData)
-                    }
-                }
-
-                ScrollBar.vertical: ScrollBar {}
-            }
-
+        RowLayout {
+            Layout.fillWidth: true
             Text {
-                Layout.fillWidth: true
-                visible: root.searching
-                text: "Searching…"
+                text: "Search results"
+                color: "#cdd6f4"
+                font.pixelSize: 16
+                font.bold: true
+            }
+            Item { Layout.fillWidth: true }
+            Text {
+                text: root.results.length + (root.results.length === 1 ? " result" : " results")
                 color: "#6c7086"
                 font.pixelSize: 11
             }
-            Text {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                visible: !root.searching && root.query.length > 0 && root.results.length === 0
-                text: "No matching files"
-                color: "#6c7086"
-                font.pixelSize: 13
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            height: 1
+            color: "#45475a"
+        }
+
+        ListView {
+            id: resultList
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            clip: true
+            spacing: 5
+            model: root.results
+            currentIndex: root.selectedIndex
+
+            delegate: Rectangle {
+                required property string modelData
+                required property int index
+                width: resultList.width
+                height: 52
+                radius: 9
+                color: index === root.selectedIndex ? "#35384d" : resultMouse.containsMouse ? "#303246" : "#242436"
+                border.color: index === root.selectedIndex ? "#89dceb" : "#38394e"
+                border.width: index === root.selectedIndex ? 1 : 0
+
+                Column {
+                    anchors.fill: parent
+                    anchors.leftMargin: 12
+                    anchors.rightMargin: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 3
+                    Text {
+                        width: parent.width
+                        text: modelData.split("/").pop()
+                        color: "#cdd6f4"
+                        font.pixelSize: 13
+                        font.bold: true
+                        elide: Text.ElideRight
+                    }
+                    Text {
+                        width: parent.width
+                        text: modelData.substring(0, Math.max(0, modelData.lastIndexOf("/")))
+                        color: "#6c7086"
+                        font.pixelSize: 10
+                        elide: Text.ElideMiddle
+                    }
+                }
+
+                MouseArea {
+                    id: resultMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onEntered: root.selectedIndex = index
+                    onClicked: root.openRequested(modelData)
+                }
             }
+
+            ScrollBar.vertical: ScrollBar {}
+        }
+
+        Text {
+            Layout.fillWidth: true
+            visible: root.searching
+            text: "Searching…"
+            color: "#6c7086"
+            font.pixelSize: 11
+        }
+        Text {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            visible: !root.searching && root.query.length > 0 && root.results.length === 0
+            text: "No matching files"
+            color: "#6c7086"
+            font.pixelSize: 13
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
         }
     }
+    }
+
 }
