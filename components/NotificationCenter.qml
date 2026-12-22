@@ -252,9 +252,10 @@ Item {
                                 Layout.fillWidth: true; elide: Text.ElideRight
                             }
                             Text {
-                                text: root.timeAgo(modelData.timestamp) + " · " + Qt.formatDateTime(new Date(modelData.timestamp), "yyyy-MM-dd HH:mm")
+                                text: root.ageTick >= 0
+                                    ? root.timeAgo(modelData.timestamp) + " · " + Qt.formatDateTime(new Date(modelData.timestamp), "yyyy-MM-dd HH:mm")
+                                    : ""
                                 color: "#6c7086"; font.pixelSize: 10
-                                property int refreshAge: root.ageTick
                             }
                             Button { text: "Remove"; onClicked: root.removeHistoryItem(modelData.timestamp) }
                         }
