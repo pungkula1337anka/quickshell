@@ -126,6 +126,30 @@ Item {
             property string mutedColor: "#6c7086"
             property string borderColor: "#554b89b4"
             property string urgentBorderColor: "#f38ba8"
+            property int popupAppFontSize: 14
+            property int popupTitleFontSize: 24
+            property int popupBodyFontSize: 17
+            property int popupMetaFontSize: 11
+            property int historyWidth: 720
+            property int historyHeight: 820
+            property int historyMinWidth: 520
+            property int historyMinHeight: 420
+            property int historyPadding: 22
+            property int historySpacing: 14
+            property int historyCardSpacing: 9
+            property int historyCardPadding: 12
+            property int historyCardRadius: 11
+            property string historyBackground: "#1e1e2e"
+            property string historyForeground: "#cdd6f4"
+            property string historyMutedColor: "#6c7086"
+            property string historyCardBackground: "#242436"
+            property string historyCardBorder: "#38394e"
+            property string historyUrgentBorder: "#6b354b"
+            property string historySeparatorColor: "#45475a"
+            property int historyAppFontSize: 12
+            property int historyTitleFontSize: 17
+            property int historyBodyFontSize: 13
+            property int historyMetaFontSize: 10
         }
         onLoadFailed: writeAdapter()
     }
@@ -176,7 +200,7 @@ Item {
         }
         implicitWidth: configFile.adapter.popupWidth
         implicitHeight: configFile.adapter.popupHeight
-        exclusiveZone: 0
+        exclusionMode: ExclusionMode.Ignore
         focusable: false
         color: "transparent"
         Rectangle {
@@ -202,7 +226,7 @@ Item {
                 Layout.fillWidth: true
                 Text {
                     text: root.latest ? (root.latest.appName || "Notification") : "Notification"
-                    color: configFile.adapter.appColor; font.pixelSize: 14; font.bold: true
+                    color: configFile.adapter.appColor; font.pixelSize: configFile.adapter.popupAppFontSize; font.bold: true
                     Layout.fillWidth: true; elide: Text.ElideRight
                 }
                 Button { text: "×"; onClicked: { popupTimer.stop(); popupWindow.visible = false } }
@@ -210,20 +234,20 @@ Item {
             Text {
                 Layout.fillWidth: true
                 text: root.latest ? (root.latest.summary || "") : ""
-                color: configFile.adapter.foreground; font.pixelSize: 24; font.bold: true
+                color: configFile.adapter.foreground; font.pixelSize: configFile.adapter.popupTitleFontSize; font.bold: true
                 wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight
             }
             Text {
                 Layout.fillWidth: true; Layout.fillHeight: true
                 text: root.latest ? (root.latest.body || "") : ""
-                color: configFile.adapter.bodyColor; font.pixelSize: 17
+                color: configFile.adapter.bodyColor; font.pixelSize: configFile.adapter.popupBodyFontSize
                 wrapMode: Text.Wrap; maximumLineCount: 4; elide: Text.ElideRight
             }
             RowLayout {
                 Layout.fillWidth: true
                 Text {
                     text: root.latest ? Qt.formatDateTime(new Date(), "HH:mm") : ""
-                    color: configFile.adapter.mutedColor; font.pixelSize: 11; Layout.fillWidth: true
+                    color: configFile.adapter.mutedColor; font.pixelSize: configFile.adapter.popupMetaFontSize; Layout.fillWidth: true
                 }
                 Button { text: "History"; onClicked: { popupTimer.stop(); popupWindow.visible = false; root.openHistory() } }
                 Button {
@@ -243,10 +267,10 @@ Item {
         flags: Qt.Window | Qt.FramelessWindowHint
         x: Math.max(0, (Screen.width - width) / 2)
         y: Math.max(0, (Screen.height - height) / 2)
-        width: 720
-        height: 820
-        minimumWidth: 520
-        minimumHeight: 420
+        width: configFile.adapter.historyWidth
+        height: configFile.adapter.historyHeight
+        minimumWidth: configFile.adapter.historyMinWidth
+        minimumHeight: configFile.adapter.historyMinHeight
         color: "transparent"
         onVisibleChanged: {
             if (visible) {
@@ -257,60 +281,60 @@ Item {
         Shortcut { sequence: "Escape"; onActivated: historyWindow.visible = false }
         Rectangle {
             anchors.fill: parent
-            radius: 16; color: "#1e1e2e"
-            border.color: "#4935d875"; border.width: 1
+            radius: 16; color: configFile.adapter.historyBackground
+            border.color: configFile.adapter.borderColor; border.width: 1
         }
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: 22
-            spacing: 14
+            anchors.margins: configFile.adapter.historyPadding
+            spacing: configFile.adapter.historySpacing
             RowLayout {
                 Layout.fillWidth: true
                 ColumnLayout {
                     Layout.fillWidth: true; spacing: 2
-                    Text { text: "Notification history"; color: "#cdd6f4"; font.pixelSize: 23; font.bold: true }
-                    Text { text: root.history.length + " saved notifications"; color: "#6c7086"; font.pixelSize: 12 }
+                    Text { text: "Notification history"; color: "#cdd6f4"; font.pixelSize: configFile.adapter.historyTitleFontSize; font.bold: true }
+                    Text { text: root.history.length + " saved notifications"; color: configFile.adapter.historyMutedColor; font.pixelSize: 12 }
                 }
                 Button { text: "Clear all"; enabled: root.history.length > 0; onClicked: root.clearHistory() }
                 Button { text: "Close"; onClicked: historyWindow.visible = false }
             }
-            Rectangle { Layout.fillWidth: true; height: 1; color: "#45475a" }
+            Rectangle { Layout.fillWidth: true; height: 1; color: configFile.adapter.historySeparatorColor }
             ListView {
                 id: historyList
                 Layout.fillWidth: true; Layout.fillHeight: true
-                clip: true; spacing: 9; model: root.history
+                clip: true; spacing: configFile.adapter.historyCardSpacing; model: root.history
                 delegate: Rectangle {
                     required property var modelData
                     width: historyList.width
                     height: cardColumn.implicitHeight + 24
-                    radius: 11; color: "#242436"
-                    border.color: modelData.urgency >= 2 ? "#6b354b" : "#38394e"
+                    radius: configFile.adapter.historyCardRadius; color: configFile.adapter.historyCardBackground
+                    border.color: modelData.urgency >= 2 ? configFile.adapter.historyUrgentBorder : configFile.adapter.historyCardBorder
                     ColumnLayout {
                         id: cardColumn
-                        anchors.fill: parent; anchors.margins: 12; spacing: 5
+                        anchors.fill: parent; anchors.margins: configFile.adapter.historyCardPadding; spacing: 5
                         RowLayout {
                             Layout.fillWidth: true
                             Text {
-                                text: modelData.appName; color: "#89dceb"
-                                font.pixelSize: 12; font.bold: true
+                                text: modelData.appName; color: configFile.adapter.appColor
+                                font.pixelSize: configFile.adapter.historyAppFontSize; font.bold: true
                                 Layout.fillWidth: true; elide: Text.ElideRight
                             }
                             Text {
                                 text: root.ageTick >= 0
                                     ? root.timeAgo(modelData.timestamp) + " · " + Qt.formatDateTime(new Date(modelData.timestamp), "yyyy-MM-dd HH:mm")
                                     : ""
-                                color: "#6c7086"; font.pixelSize: 10
+                                color: configFile.adapter.historyMutedColor; font.pixelSize: configFile.adapter.historyMetaFontSize
                             }
                             Button { text: "Remove"; onClicked: root.removeHistoryItem(modelData.timestamp) }
                         }
                         Text {
                             Layout.fillWidth: true; text: modelData.summary
-                            color: "#cdd6f4"; font.pixelSize: 17; font.bold: true
+                            color: configFile.adapter.historyForeground; font.pixelSize: configFile.adapter.historyTitleFontSize; font.bold: true
                             wrapMode: Text.Wrap
                         }
                         Text {
                             Layout.fillWidth: true; text: modelData.body
-                            color: "#bac2de"; font.pixelSize: 13
+                            color: configFile.adapter.bodyColor; font.pixelSize: configFile.adapter.historyBodyFontSize
                             wrapMode: Text.Wrap; textFormat: Text.PlainText
                         }
                     }
@@ -320,7 +344,7 @@ Item {
                     anchors.centerIn: parent
                     visible: root.history.length === 0
                     text: "No notifications saved yet"
-                    color: "#6c7086"; font.pixelSize: 15
+                    color: configFile.adapter.historyMutedColor; font.pixelSize: 15
                 }
             }
         }
