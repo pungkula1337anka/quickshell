@@ -1,0 +1,230 @@
+// DuckBar notification daemon, large popup and Hyprland-managed history window.
+import QtQuick
+import QtQuick.Window
+import QtQuick.Controls
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Io
+import Quickshell.Services.Notifications
+
+Item {
+    id: root
+    property var history: []
+    property string soundFile: Quickshell.env("HOME") + "/.config/quickshell/notification.wav"
+    property var excludedApps: []
+    property var excludedDesktopEntries: []
+    property var latest: null
+
+    function isExcluded(n) {
+        return n.transient
+            || excludedApps.indexOf(n.appName) !== -1
+            || excludedDesktopEntries.indexOf(n.desktopEntry) !== -1
+    }
+    function addToHistory(n) {
+        if (isExcluded(n)) return
+        const entry = {
+            id: n.id, appName: n.appName || "Notification",
+            desktopEntry: n.desktopEntry || "", appIcon: n.appIcon || "",
+            summary: n.summary || "", body: n.body || "",
+            urgency: Number(n.urgency), timestamp: Date.now()
+        }
+        let next = root.history.slice()
+        next.unshift(entry)
+        if (next.length > 500) next = next.slice(0, 500)
+        root.history = next
+        historyFile.adapter.history = next
+        historyFile.writeAdapter()
+    }
+    function removeHistoryItem(timestamp) {
+        const next = root.history.filter(item => item.timestamp !== timestamp)
+        root.history = next
+        historyFile.adapter.history = next
+        historyFile.writeAdapter()
+    }
+    function clearHistory() {
+        root.history = []
+        historyFile.adapter.history = []
+        historyFile.writeAdapter()
+    }
+    function openHistory() {
+        historyWindow.visible = true
+        historyWindow.requestActivate()
+    }
+
+    NotificationServer {
+        id: notificationServer
+        keepOnReload: true
+        actionsSupported: false
+        bodyMarkupSupported: false
+        imageSupported: true
+        persistenceSupported: true
+        onNotification: notif => {
+            notif.tracked = true
+            root.latest = notif
+            root.addToHistory(notif)
+            popupWindow.visible = true
+            popupWindow.requestActivate()
+            popupTimer.restart()
+            if (root.soundFile.length > 0) soundProcess.running = true
+        }
+    }
+    Process { id: soundProcess; command: ["paplay", root.soundFile] }
+
+    FileView {
+        id: historyFile
+        path: Quickshell.env("HOME") + "/.config/quickshell/notification-history.json"
+        watchChanges: false
+        JsonAdapter {
+            id: historyAdapter
+            property var history: []
+        }
+        onLoaded: root.history = historyAdapter.history || []
+        onAdapterUpdated: writeAdapter()
+    }
+
+    Timer {
+        id: popupTimer
+        interval: root.latest && root.latest.expireTimeout > 0
+            ? Math.max(4000, root.latest.expireTimeout * 1000) : 9000
+        repeat: false
+        onTriggered: popupWindow.visible = false
+    }
+
+    // Ordinary Qt Window, deliberately not a layer-shell surface.
+    Window {
+        id: popupWindow
+        visible: false
+        title: "Quack Notification"
+        flags: Qt.FramelessWindowHint
+        width: 560
+        height: 230
+        color: "transparent"
+        Rectangle {
+            anchors.fill: parent
+            radius: 18
+            color: "#1e1e2e"
+            border.color: root.latest && Number(root.latest.urgency) >= 2 ? "#f38ba8" : "#554b89b4"
+            border.width: 2
+        }
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: 24
+            spacing: 12
+            RowLayout {
+                Layout.fillWidth: true
+                Text {
+                    text: root.latest ? (root.latest.appName || "Notification") : "Notification"
+                    color: "#89dceb"; font.pixelSize: 14; font.bold: true
+                    Layout.fillWidth: true; elide: Text.ElideRight
+                }
+                Button { text: "×"; onClicked: popupWindow.visible = false }
+            }
+            Text {
+                Layout.fillWidth: true
+                text: root.latest ? (root.latest.summary || "") : ""
+                color: "#cdd6f4"; font.pixelSize: 24; font.bold: true
+                wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight
+            }
+            Text {
+                Layout.fillWidth: true; Layout.fillHeight: true
+                text: root.latest ? (root.latest.body || "") : ""
+                color: "#bac2de"; font.pixelSize: 17
+                wrapMode: Text.Wrap; maximumLineCount: 4; elide: Text.ElideRight
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Text {
+                    text: root.latest ? Qt.formatDateTime(new Date(), "HH:mm") : ""
+                    color: "#6c7086"; font.pixelSize: 11; Layout.fillWidth: true
+                }
+                Button { text: "History"; onClicked: { popupWindow.visible = false; root.openHistory() } }
+                Button {
+                    text: "Dismiss"
+                    onClicked: { if (root.latest) root.latest.dismiss(); popupWindow.visible = false }
+                }
+            }
+        }
+    }
+
+    // Native Qt toplevel, like the existing weather/calendar windows:
+    // Hyprland can focus, move, resize and match it with window rules.
+    Window {
+        id: historyWindow
+        visible: false
+        title: "Quack Notification History"
+        flags: Qt.FramelessWindowHint
+        width: 720
+        height: 820
+        minimumWidth: 520
+        minimumHeight: 420
+        color: "transparent"
+        Shortcut { sequence: "Escape"; onActivated: historyWindow.visible = false }
+        Rectangle {
+            anchors.fill: parent
+            radius: 16; color: "#1e1e2e"
+            border.color: "#4935d875"; border.width: 1
+        }
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: 22
+            spacing: 14
+            RowLayout {
+                Layout.fillWidth: true
+                ColumnLayout {
+                    Layout.fillWidth: true; spacing: 2
+                    Text { text: "Notification history"; color: "#cdd6f4"; font.pixelSize: 23; font.bold: true }
+                    Text { text: root.history.length + " saved notifications"; color: "#6c7086"; font.pixelSize: 12 }
+                }
+                Button { text: "Clear all"; enabled: root.history.length > 0; onClicked: root.clearHistory() }
+                Button { text: "Close"; onClicked: historyWindow.visible = false }
+            }
+            Rectangle { Layout.fillWidth: true; height: 1; color: "#45475a" }
+            ListView {
+                id: historyList
+                Layout.fillWidth: true; Layout.fillHeight: true
+                clip: true; spacing: 9; model: root.history
+                delegate: Rectangle {
+                    required property var modelData
+                    width: historyList.width
+                    height: cardColumn.implicitHeight + 24
+                    radius: 11; color: "#242436"
+                    border.color: modelData.urgency >= 2 ? "#6b354b" : "#38394e"
+                    ColumnLayout {
+                        id: cardColumn
+                        anchors.fill: parent; anchors.margins: 12; spacing: 5
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Text {
+                                text: modelData.appName; color: "#89dceb"
+                                font.pixelSize: 12; font.bold: true
+                                Layout.fillWidth: true; elide: Text.ElideRight
+                            }
+                            Text {
+                                text: Qt.formatDateTime(new Date(modelData.timestamp), "yyyy-MM-dd HH:mm")
+                                color: "#6c7086"; font.pixelSize: 10
+                            }
+                            Button { text: "Remove"; onClicked: root.removeHistoryItem(modelData.timestamp) }
+                        }
+                        Text {
+                            Layout.fillWidth: true; text: modelData.summary
+                            color: "#cdd6f4"; font.pixelSize: 17; font.bold: true
+                            wrapMode: Text.Wrap
+                        }
+                        Text {
+                            Layout.fillWidth: true; text: modelData.body
+                            color: "#bac2de"; font.pixelSize: 13
+                            wrapMode: Text.Wrap; textFormat: Text.PlainText
+                        }
+                    }
+                }
+                ScrollBar.vertical: ScrollBar {}
+                Text {
+                    anchors.centerIn: parent
+                    visible: root.history.length === 0
+                    text: "No notifications saved yet"
+                    color: "#6c7086"; font.pixelSize: 15
+                }
+            }
+        }
+    }
+}
