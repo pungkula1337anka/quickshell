@@ -160,8 +160,8 @@ PanelWindow {
             anchors.margins: 14
             spacing: 15
             Item {
-                Layout.preferredWidth: 132
-                Layout.preferredHeight: 132
+                Layout.preferredWidth: 176
+                Layout.preferredHeight: 176
 
                 // Circular album art with radial spectrum bars around its circumference.
                 Rectangle {
@@ -198,13 +198,13 @@ PanelWindow {
                     delegate: Rectangle {
                         required property int index
                         property real angle: (index / 32) * Math.PI * 2 - Math.PI / 2
-                        property real barLength: 3 + 17 * root.spectrumLevels[index % 4] / 100
+                        property real barLength: 4 + 36 * root.spectrumLevels[index % 4] / 100
                         width: barLength
-                        height: 3
-                        radius: 1.5
+                        height: 4
+                        radius: 2
                         color: ["#72d6cf", "#91c9ef", "#c5a6f5", "#f5c2e7"][index % 4]
-                        x: 66 + Math.cos(angle) * (44 + barLength / 2) - width / 2
-                        y: 66 + Math.sin(angle) * (44 + barLength / 2) - height / 2
+                        x: 88 + Math.cos(angle) * (44 + barLength / 2) - width / 2
+                        y: 88 + Math.sin(angle) * (44 + barLength / 2) - height / 2
                         rotation: angle * 180 / Math.PI
                         transformOrigin: Item.Center
                     }
