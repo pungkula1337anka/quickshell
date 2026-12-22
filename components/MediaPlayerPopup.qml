@@ -24,7 +24,7 @@ Window {
     signal hoverChanged(bool hovered)
 
     visible: false
-    title: "DuckBar Media Player"
+    title: "Qwackify"
     flags: Qt.Window | Qt.FramelessWindowHint
     x: Math.max(0, (Screen.width - width) / 2)
     y: 40
