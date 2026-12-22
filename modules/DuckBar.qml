@@ -143,7 +143,11 @@ ShellRoot {
     Process { id: duckPuckAction; command: ["sh", "-lc", "duckPUCK"] }
     Process { id: zigduckAction; command: ["sh", "-lc", "zigduck-qt"] }
     Process { id: powerAction; command: ["wlogout"] }
-    Process { id: mediaAction; command: ["sh", "-lc", "playerctl play-pause 2>/dev/null || true"] }
+    Process {
+        id: mediaAction
+        command: ["sh", "-lc",
+            "if playerctl status >/dev/null 2>&1; then playerctl play-pause; else playlist=$(jq -r '.defaultPlaylist // \"/Pool/playlist.m3u\"' \"$HOME/.config/quickshell/media-config.json\" 2>/dev/null); [ -n \"$playlist\" ] || playlist=/Pool/playlist.m3u; mpv --playlist=\"$playlist\"; fi"]
+    }
     Process { id: mediaPreviousAction; command: ["sh", "-lc", "playerctl previous 2>/dev/null || true"] }
     Process { id: mediaNextAction; command: ["sh", "-lc", "playerctl next 2>/dev/null || true"] }
 
