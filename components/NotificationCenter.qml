@@ -5,16 +5,20 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
+import Quickshell.Wayland
 import Quickshell.Services.Notifications
 
 Item {
     id: root
     property var history: []
-    property string soundFile: "/home/pungkula/dotfiles/modules/themes/sounds/relax.mp3"
-    property var excludedApps: []
-    property var excludedDesktopEntries: []
     property var latest: null
     property int ageTick: 0
+    property bool popupHovered: false
+    property string soundFile: configFile.adapter.soundFile
+    property var excludedApps: configFile.adapter.excludedApps
+    property var excludedDesktopEntries: configFile.adapter.excludedDesktopEntries
+    property int popupTimeout: configFile.adapter.timeout
+    property int historyLimit: configFile.adapter.historyLimit
 
     function timeAgo(timestamp) {
         const seconds = Math.max(0, Math.floor((Date.now() - Number(timestamp)) / 1000))
@@ -33,7 +37,7 @@ Item {
     }
 
     function isExcluded(n) {
-        return n.transient
+        return (configFile.adapter.excludeTransient && n.transient)
             || excludedApps.indexOf(n.appName) !== -1
             || excludedDesktopEntries.indexOf(n.desktopEntry) !== -1
     }
@@ -47,7 +51,7 @@ Item {
         }
         let next = root.history.slice()
         next.unshift(entry)
-        if (next.length > 500) next = next.slice(0, 500)
+        if (next.length > root.historyLimit) next = next.slice(0, root.historyLimit)
         root.history = next
         historyFile.adapter.history = next
         historyFile.writeAdapter()
@@ -82,10 +86,9 @@ Item {
             notif.tracked = true
             root.latest = notif
             root.addToHistory(notif)
-            popupWindow.show()
-            popupWindow.raise()
-            popupWindow.requestActivate()
-            popupTimer.restart()
+            popupWindow.visible = true
+            popupTimer.interval = Math.max(1000, root.popupTimeout)
+            if (!root.popupHovered) popupTimer.restart()
             if (root.soundFile.length > 0) {
                 // Stop an in-progress playback before starting the sound again.
                 soundProcess.running = false
@@ -96,6 +99,35 @@ Item {
     Process {
         id: soundProcess
         command: ["mpv", "--no-video", "--really-quiet", "--force-window=no", root.soundFile]
+    }
+
+    FileView {
+        id: configFile
+        path: Quickshell.env("HOME") + "/.config/quickshell/notification-config.json"
+        watchChanges: false
+        JsonAdapter {
+            property string soundFile: "/home/pungkula/dotfiles/modules/themes/sounds/relax.mp3"
+            property var excludedApps: []
+            property var excludedDesktopEntries: []
+            property bool excludeTransient: true
+            property int timeout: 9000
+            property int historyLimit: 500
+            property int popupWidth: 560
+            property int popupHeight: 230
+            property int popupTop: 48
+            property int popupRight: 24
+            property int popupRadius: 18
+            property int popupPadding: 24
+            property int popupSpacing: 12
+            property string background: "#1e1e2e"
+            property string foreground: "#cdd6f4"
+            property string bodyColor: "#bac2de"
+            property string appColor: "#89dceb"
+            property string mutedColor: "#6c7086"
+            property string borderColor: "#554b89b4"
+            property string urgentBorderColor: "#f38ba8"
+        }
+        onLoadFailed: writeAdapter()
     }
 
     FileView {
@@ -123,68 +155,80 @@ Item {
         interval: root.latest && root.latest.expireTimeout > 0
             ? Math.max(4000, root.latest.expireTimeout * 1000) : 9000
         repeat: false
-        onTriggered: popupWindow.visible = false
+        onTriggered: {
+            if (!root.popupHovered) popupWindow.visible = false
+        }
     }
 
-    // Ordinary Qt Window, deliberately not a layer-shell surface.
-    Window {
+    // Layer-shell overlay: an OSD-style surface, not a Hyprland toplevel.
+    PanelWindow {
         id: popupWindow
         visible: false
-        title: "Quack Notification"
-        flags: Qt.Window | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
-        width: 560
-        height: 230
-        x: Screen.width - width - 24
-        y: 48
-        color: "transparent"
-        onVisibleChanged: {
-            if (visible) {
-                raise()
-                requestActivate()
-            }
+        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.namespace: "quack-notification"
+        anchors {
+            top: true
+            right: true
         }
+        margins {
+            top: configFile.adapter.popupTop
+            right: configFile.adapter.popupRight
+        }
+        implicitWidth: configFile.adapter.popupWidth
+        implicitHeight: configFile.adapter.popupHeight
+        exclusiveZone: 0
+        focusable: false
+        color: "transparent"
         Rectangle {
             anchors.fill: parent
             radius: 18
             color: "#1e1e2e"
-            border.color: root.latest && Number(root.latest.urgency) >= 2 ? "#f38ba8" : "#554b89b4"
+            border.color: root.latest && Number(root.latest.urgency) >= 2
+                ? configFile.adapter.urgentBorderColor : configFile.adapter.borderColor
             border.width: 2
+            HoverHandler {
+                onHoveredChanged: {
+                    root.popupHovered = hovered
+                    if (hovered) popupTimer.stop()
+                    else if (popupWindow.visible) popupTimer.restart()
+                }
+            }
         }
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: 24
-            spacing: 12
+            anchors.margins: configFile.adapter.popupPadding
+            spacing: configFile.adapter.popupSpacing
             RowLayout {
                 Layout.fillWidth: true
                 Text {
                     text: root.latest ? (root.latest.appName || "Notification") : "Notification"
-                    color: "#89dceb"; font.pixelSize: 14; font.bold: true
+                    color: configFile.adapter.appColor; font.pixelSize: 14; font.bold: true
                     Layout.fillWidth: true; elide: Text.ElideRight
                 }
-                Button { text: "×"; onClicked: popupWindow.visible = false }
+                Button { text: "×"; onClicked: { popupTimer.stop(); popupWindow.visible = false } }
             }
             Text {
                 Layout.fillWidth: true
                 text: root.latest ? (root.latest.summary || "") : ""
-                color: "#cdd6f4"; font.pixelSize: 24; font.bold: true
+                color: configFile.adapter.foreground; font.pixelSize: 24; font.bold: true
                 wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight
             }
             Text {
                 Layout.fillWidth: true; Layout.fillHeight: true
                 text: root.latest ? (root.latest.body || "") : ""
-                color: "#bac2de"; font.pixelSize: 17
+                color: configFile.adapter.bodyColor; font.pixelSize: 17
                 wrapMode: Text.Wrap; maximumLineCount: 4; elide: Text.ElideRight
             }
             RowLayout {
                 Layout.fillWidth: true
                 Text {
                     text: root.latest ? Qt.formatDateTime(new Date(), "HH:mm") : ""
-                    color: "#6c7086"; font.pixelSize: 11; Layout.fillWidth: true
+                    color: configFile.adapter.mutedColor; font.pixelSize: 11; Layout.fillWidth: true
                 }
-                Button { text: "History"; onClicked: { popupWindow.visible = false; root.openHistory() } }
+                Button { text: "History"; onClicked: { popupTimer.stop(); popupWindow.visible = false; root.openHistory() } }
                 Button {
                     text: "Dismiss"
-                    onClicked: { if (root.latest) root.latest.dismiss(); popupWindow.visible = false }
+                    onClicked: { popupTimer.stop(); if (root.latest) root.latest.dismiss(); popupWindow.visible = false }
                 }
             }
         }
