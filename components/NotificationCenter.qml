@@ -11,6 +11,7 @@ import Quickshell.Services.Notifications
 Item {
     id: root
     property var history: []
+    property bool historyReady: false
     property var latest: null
     property int ageTick: 0
     property bool popupHovered: false
@@ -85,7 +86,8 @@ Item {
         onNotification: notif => {
             notif.tracked = true
             root.latest = notif
-            root.addToHistory(notif)
+            // Ignore server-replayed notifications until persisted history is loaded.
+            if (root.historyReady) root.addToHistory(notif)
             popupWindow.visible = true
             popupTimer.interval = Math.max(1000, root.popupTimeout)
             if (!root.popupHovered) popupTimer.restart()
@@ -162,9 +164,14 @@ Item {
             id: historyAdapter
             property var history: []
         }
-        onLoaded: root.history = historyAdapter.history || []
-        onLoadFailed: writeAdapter()
-        onAdapterUpdated: writeAdapter()
+        onLoaded: {
+            root.history = historyAdapter.history || []
+            root.historyReady = true
+        }
+        onLoadFailed: {
+            writeAdapter()
+            root.historyReady = true
+        }
     }
 
     Timer {
@@ -253,13 +260,6 @@ Item {
                 color: configFile.adapter.bodyColor; font.pixelSize: configFile.adapter.popupBodyFontSize
                 wrapMode: Text.Wrap; maximumLineCount: 4; elide: Text.ElideRight
             }
-            RowLayout {
-                Layout.fillWidth: true
-                Text {
-                    text: root.latest ? Qt.formatDateTime(new Date(), "HH:mm") : ""
-                    color: configFile.adapter.mutedColor; font.pixelSize: configFile.adapter.popupMetaFontSize; Layout.fillWidth: true
-                }
-             }
         }
     }
 
@@ -300,6 +300,7 @@ Item {
                     Text { text: "Notification history"; color: configFile.adapter.historyForeground; font.pixelSize: configFile.adapter.historyTitleFontSize; font.bold: true }
                     Text { text: root.history.length + " saved notifications"; color: configFile.adapter.historyMutedColor; font.pixelSize: 12 }
                 }
+                Item { Layout.fillWidth: true }
                 Button {
                     enabled: root.history.length > 0
                     flat: true
@@ -341,9 +342,12 @@ Item {
                                 text: root.ageTick >= 0
                                     ? root.timeAgo(modelData.timestamp) + " · " + Qt.formatDateTime(new Date(modelData.timestamp), "yyyy-MM-dd HH:mm")
                                     : ""
-                                color: configFile.adapter.historyMutedColor; font.pixelSize: configFile.adapter.historyMetaFontSize
+                                color: root.timeAgo(modelData.timestamp) === "just now"
+                                    ? "#a6e3a1" : configFile.adapter.historyMutedColor
+                                font.pixelSize: configFile.adapter.historyMetaFontSize
                             }
                             Button {
+                                Layout.alignment: Qt.AlignRight
                                 flat: true
                                 padding: 4
                                 onClicked: root.removeHistoryItem(modelData.timestamp)
