@@ -78,7 +78,8 @@ Item {
 
     NotificationServer {
         id: notificationServer
-        keepOnReload: true
+        // Recreate the server on shell reload so old in-memory notifications are not replayed into history.
+        keepOnReload: false
         actionsSupported: false
         bodyMarkupSupported: false
         imageSupported: true
@@ -212,12 +213,10 @@ Item {
         color: "transparent"
         MouseArea {
             anchors.fill: parent
-            acceptedButtons: Qt.RightButton
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
             onClicked: mouse => {
-                if (mouse.button === Qt.RightButton) {
-                    popupTimer.stop()
-                    popupWindow.visible = false
-                }
+                popupTimer.stop()
+                popupWindow.visible = false
             }
             z: 10
         }
