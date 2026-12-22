@@ -90,14 +90,25 @@ PanelWindow {
 
     Process {
         id: cavaProcess
-        command: ["cava", "-p", Qt.resolvedUrl("../media-cava.conf")]
+        // CAVA expects a filesystem path, not the file:// URL returned by Qt.resolvedUrl().
+        command: ["cava", "-p", Quickshell.shellPath("media-cava.conf")]
         running: root.visible
         stdout: SplitParser {
             splitMarker: "\n"
             onRead: data => {
-                const values = data.trim().split(";").map(v => Math.max(0, Math.min(100, Number(v) || 0)))
+                const values = data.trim().replace(/;$/, "").split(";")
+                    .map(v => Math.max(0, Math.min(100, Number(v) || 0)))
                 if (values.length >= 4) root.spectrumLevels = values.slice(0, 4)
             }
+        }
+        stderr: StdioCollector {
+            onStreamFinished: {
+                if (text.trim().length) console.warn("DuckBar CAVA:", text.trim())
+            }
+        }
+        onExited: (exitCode, exitStatus) => {
+            if (exitCode !== 0)
+                console.warn("DuckBar CAVA exited with code", exitCode)
         }
     }
 
