@@ -43,6 +43,8 @@ ShellRoot {
     property string zigduckLabel: "🦆"
     property string timeLabel: "--:--"
     property bool dateMode: false
+    property bool mediaControlsHovered: false
+    property bool mediaPopupVisible: false
     property string searchQuery: ""
     property string selectedSearchPath: ""
     property int selectedSearchIndex: 0
@@ -93,6 +95,37 @@ ShellRoot {
     Process { id: searchOpenAction; command: ["xdg-open", shell.selectedSearchPath] }
 
     TransportWindow { id: transportWindow }
+
+    MediaPlayerPopup {
+        id: mediaPlayerPopup
+        visible: shell.mediaPopupVisible
+        onHoverChanged: isHovered => {
+            if (isHovered) mediaPopupDismissTimer.stop()
+            else if (!shell.mediaControlsHovered && shell.mediaPopupVisible)
+                mediaPopupDismissTimer.restart()
+        }
+    }
+
+    Timer {
+        id: mediaPopupDismissTimer
+        interval: 2000
+        repeat: false
+        onTriggered: {
+            if (!shell.mediaControlsHovered && !mediaPlayerPopup.hovered)
+                shell.mediaPopupVisible = false
+        }
+    }
+
+    function showMediaPopup() {
+        mediaControlsHovered = true
+        mediaPopupVisible = true
+        mediaPopupDismissTimer.stop()
+    }
+
+    function leaveMediaControls() {
+        mediaControlsHovered = false
+        mediaPopupDismissTimer.restart()
+    }
 
     SearchResults {
         id: searchResults
@@ -516,6 +549,8 @@ ShellRoot {
                         id: heartMouse
                         anchors.fill: parent
                         hoverEnabled: true
+                        onEntered: shell.showMediaPopup()
+                        onExited: shell.leaveMediaControls()
                         cursorShape: Qt.PointingHandCursor
                     }
                 }
@@ -534,6 +569,8 @@ ShellRoot {
                         id: previousMouse
                         anchors.fill: parent
                         hoverEnabled: true
+                        onEntered: shell.showMediaPopup()
+                        onExited: shell.leaveMediaControls()
                         cursorShape: Qt.PointingHandCursor
                         onClicked: mediaPreviousAction.running = true
                     }
@@ -553,6 +590,8 @@ ShellRoot {
                         id: playPauseMouse
                         anchors.fill: parent
                         hoverEnabled: true
+                        onEntered: shell.showMediaPopup()
+                        onExited: shell.leaveMediaControls()
                         cursorShape: Qt.PointingHandCursor
                         onClicked: mediaAction.running = true
                     }
@@ -572,6 +611,8 @@ ShellRoot {
                         id: nextMouse
                         anchors.fill: parent
                         hoverEnabled: true
+                        onEntered: shell.showMediaPopup()
+                        onExited: shell.leaveMediaControls()
                         cursorShape: Qt.PointingHandCursor
                         onClicked: mediaNextAction.running = true
                     }
