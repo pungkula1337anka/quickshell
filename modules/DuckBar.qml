@@ -44,6 +44,8 @@ ShellRoot {
     property string timeLabel: "--:--"
     property bool dateMode: false
     property string searchQuery: ""
+    property string selectedSearchPath: ""
+    property int selectedSearchIndex: 0
 
     // ---- Status commands -------------------------------------------------
     Process {
@@ -88,7 +90,18 @@ ShellRoot {
 
     // ---- Click actions ---------------------------------------------------
     Process { id: launcherAction; command: ["sh", "-lc", "hyprlauncher"] }
-    Process { id: searchAction; command: ["sh", "-lc", "query=$1; [ -n \"$query\" ] || exit 0; result=$(fd --type f --hidden --exclude .git --exclude node_modules --exclude .cache --absolute-path --max-depth 6 . \"$HOME\" 2>/dev/null | fzf --filter \"$query\" | head -n 1); [ -n \"$result\" ] && xdg-open \"$result\"", "duckbar-search", shell.searchQuery] }
+    Process { id: searchOpenAction; command: ["xdg-open", shell.selectedSearchPath] }
+
+    SearchResults {
+        id: searchResults
+        query: searchInput.text.trim()
+        selectedIndex: shell.selectedSearchIndex
+        onOpenRequested: path => {
+            shell.selectedSearchPath = path
+            searchOpenAction.running = true
+            searchInput.focus = false
+        }
+    }
     Process { id: vpnAction; command: ["sh", "-lc", "yo vpn"] }
     Process { id: networkAction; command: ["nm-connection-editor"] }
     Process { id: duckPuckAction; command: ["sh", "-lc", "duckPUCK"] }
@@ -270,10 +283,16 @@ ShellRoot {
                                 selectByMouse: true
                                 clip: true
                                 onAccepted: {
-                                    shell.searchQuery = text.trim()
-                                    if (shell.searchQuery.length > 0)
-                                        searchAction.running = true
-                                    focus = false
+                                    if (searchResults.results.length > 0)
+                                        searchResults.openSelected()
+                                }
+                                Keys.onUpPressed: {
+                                    shell.selectedSearchIndex = Math.max(0, shell.selectedSearchIndex - 1)
+                                    event.accepted = true
+                                }
+                                Keys.onDownPressed: {
+                                    shell.selectedSearchIndex = Math.min(searchResults.results.length - 1, shell.selectedSearchIndex + 1)
+                                    event.accepted = true
                                 }
                                 Keys.onEscapePressed: {
                                     text = ""
