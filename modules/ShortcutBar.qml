@@ -75,8 +75,9 @@ Item {
                 }
 
                 Column {
-                    anchors.centerIn: parent
-                    width: parent.width - 6
+                    x: entryColumn.level * 6
+                    width: parent.width - 6 - entryColumn.level * 6
+                    anchors.verticalCenter: parent.verticalCenter
                     spacing: 1
 
                     Text {
