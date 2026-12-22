@@ -88,7 +88,20 @@ Item {
             RowLayout {
                 Layout.fillWidth: true
                 Button {
+                    id: previousMonthButton
                     text: "‹"
+                    flat: true
+                    background: Rectangle {
+                        radius: 4
+                        color: previousMonthButton.hovered ? "#3a89b4fa" : "transparent"
+                    }
+                    contentItem: Text {
+                        text: previousMonthButton.text
+                        color: root.foreground
+                        font.pixelSize: 18
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
                     onClicked: root.displayedMonth = new Date(root.displayedMonth.getFullYear(), root.displayedMonth.getMonth() - 1, 1)
                 }
                 Text {
@@ -100,7 +113,20 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                 }
                 Button {
+                    id: nextMonthButton
                     text: "›"
+                    flat: true
+                    background: Rectangle {
+                        radius: 4
+                        color: nextMonthButton.hovered ? "#3a89b4fa" : "transparent"
+                    }
+                    contentItem: Text {
+                        text: nextMonthButton.text
+                        color: root.foreground
+                        font.pixelSize: 18
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
                     onClicked: root.displayedMonth = new Date(root.displayedMonth.getFullYear(), root.displayedMonth.getMonth() + 1, 1)
                 }
             }
