@@ -165,10 +165,7 @@ PanelWindow {
             ColumnLayout {
                 Layout.preferredWidth: 380
                 Layout.fillHeight: true
-                Layout.leftMargin: 12
-                Layout.rightMargin: 12
-                Layout.topMargin: 8
-                Layout.bottomMargin: 8
+                Layout.margins: 12
                 spacing: 3
 
                 Text {
