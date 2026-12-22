@@ -2,6 +2,8 @@ import QtQuick
 import QtQuick.Window
 import QtQuick.Controls
 import QtQuick.Layouts
+import Quickshell
+import Quickshell.Io
 
 Window {
     id: root
@@ -13,6 +15,41 @@ Window {
     minimumWidth: 360
     minimumHeight: 240
     color: "transparent"
+
+    // Shared popup auto-hide settings (same configuration as the media player).
+    FileView {
+        id: popupAutoHideConfig
+        path: Quickshell.env("HOME") + "/.config/quickshell/media-popup-config.json"
+        watchChanges: true
+        JsonAdapter {
+            property bool autoHide: true
+            property int hideDelaySeconds: 2
+        }
+        onLoadFailed: writeAdapter()
+    }
+    onVisibleChanged: {
+        if (visible && popupAutoHideConfig.adapter.autoHide)
+            transportDismissTimer.restart()
+        else
+            transportDismissTimer.stop()
+    }
+    HoverHandler {
+        id: transportWindowHover
+        onHoveredChanged: {
+            if (hovered) transportDismissTimer.stop()
+            else if (root.visible && popupAutoHideConfig.adapter.autoHide)
+                transportDismissTimer.restart()
+        }
+    }
+    Timer {
+        id: transportDismissTimer
+        interval: Math.max(0, popupAutoHideConfig.adapter.hideDelaySeconds) * 1000
+        repeat: false
+        onTriggered: {
+            if (popupAutoHideConfig.adapter.autoHide && !transportWindowHover.hovered)
+                root.visible = false
+        }
+    }
 
     Rectangle {
         anchors.fill: parent
