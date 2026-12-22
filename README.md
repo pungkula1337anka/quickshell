@@ -59,7 +59,13 @@ Edit `~/.config/quickshell/notification-config.json` to customize notifications.
 | `popupWidth`, `popupHeight` | Popup dimensions in pixels |
 | `popupTop`, `popupRight` | Popup offset from the top-right screen corner |
 | `popupRadius`, `popupPadding`, `popupSpacing` | Popup corner radius, inner padding and layout spacing |
+| `popupAppFontSize`, `popupTitleFontSize`, `popupBodyFontSize`, `popupMetaFontSize` | Popup text sizes |
 | `background`, `foreground`, `bodyColor`, `appColor`, `mutedColor` | Popup colors |
 | `borderColor`, `urgentBorderColor` | Normal and urgent popup border colors |
+| `historyWidth`, `historyHeight`, `historyMinWidth`, `historyMinHeight` | History window dimensions |
+| `historyPadding`, `historySpacing`, `historyCardSpacing`, `historyCardPadding`, `historyCardRadius` | History layout and card spacing |
+| `historyBackground`, `historyForeground`, `historyMutedColor`, `historyCardBackground` | History colors |
+| `historyCardBorder`, `historyUrgentBorder`, `historySeparatorColor` | History borders and separator |
+| `historyAppFontSize`, `historyTitleFontSize`, `historyBodyFontSize`, `historyMetaFontSize` | History text sizes |
 
 Applications excluded from history are still shown as live popups.
