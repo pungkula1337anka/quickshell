@@ -163,104 +163,50 @@ PanelWindow {
                 Layout.preferredWidth: 132
                 Layout.preferredHeight: 132
 
-                // Frame the cover with spectrum bars on all four sides.
-                Image {
-                    id: coverArt
-                    anchors.centerIn: parent
-                    width: 88
-                    height: 88
-                    source: root.artUrl
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                    cache: true
-                    visible: status === Image.Ready
-                }
+                // Circular album art with radial spectrum bars around its circumference.
                 Rectangle {
+                    id: circularCover
                     anchors.centerIn: parent
                     width: 88
                     height: 88
+                    radius: width / 2
                     color: "#202b37"
-                    visible: coverArt.status !== Image.Ready
-                    Text { anchors.centerIn: parent; text: "♫"; color: "#86d9d0"; font.pixelSize: 42 }
-                }
+                    clip: true
 
-                // Top edge: vertical bars grow down toward the artwork.
-                Row {
-                    anchors.top: parent.top
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    width: 104
-                    height: 18
-                    spacing: 20
-                    Repeater {
-                        model: 4
-                        delegate: Rectangle {
-                            required property int index
-                            width: 11
-                            height: Math.max(4, 18 * root.spectrumLevels[index] / 100)
-                            anchors.bottom: parent.bottom
-                            radius: 3
-                            color: ["#72d6cf", "#91c9ef", "#c5a6f5", "#f5c2e7"][index]
-                        }
+                    Image {
+                        id: coverArt
+                        anchors.fill: parent
+                        source: root.artUrl
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                        cache: true
+                        visible: status === Image.Ready
+                    }
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "♫"
+                        color: "#86d9d0"
+                        font.pixelSize: 42
+                        visible: coverArt.status !== Image.Ready
                     }
                 }
 
-                // Bottom edge: vertical bars grow up toward the artwork.
-                Row {
-                    anchors.bottom: parent.bottom
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    width: 104
-                    height: 18
-                    spacing: 20
-                    Repeater {
-                        model: 4
-                        delegate: Rectangle {
-                            required property int index
-                            width: 11
-                            height: Math.max(4, 18 * root.spectrumLevels[index] / 100)
-                            anchors.top: parent.top
-                            radius: 3
-                            color: ["#72d6cf", "#91c9ef", "#c5a6f5", "#f5c2e7"][index]
-                        }
-                    }
-                }
-
-                // Left edge: horizontal bars grow right toward the artwork.
-                Column {
-                    anchors.left: parent.left
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 18
-                    height: 104
-                    spacing: 20
-                    Repeater {
-                        model: 4
-                        delegate: Rectangle {
-                            required property int index
-                            width: Math.max(4, 18 * root.spectrumLevels[index] / 100)
-                            height: 11
-                            anchors.left: parent.left
-                            radius: 3
-                            color: ["#72d6cf", "#91c9ef", "#c5a6f5", "#f5c2e7"][index]
-                        }
-                    }
-                }
-
-                // Right edge: horizontal bars grow left toward the artwork.
-                Column {
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 18
-                    height: 104
-                    spacing: 20
-                    Repeater {
-                        model: 4
-                        delegate: Rectangle {
-                            required property int index
-                            width: Math.max(4, 18 * root.spectrumLevels[index] / 100)
-                            height: 11
-                            anchors.right: parent.right
-                            radius: 3
-                            color: ["#72d6cf", "#91c9ef", "#c5a6f5", "#f5c2e7"][index]
-                        }
+                // Each bar points away from the circular cover; levels repeat around the ring.
+                Repeater {
+                    model: 32
+                    delegate: Rectangle {
+                        required property int index
+                        property real angle: (index / 32) * Math.PI * 2 - Math.PI / 2
+                        property real barLength: 3 + 17 * root.spectrumLevels[index % 4] / 100
+                        width: barLength
+                        height: 3
+                        radius: 1.5
+                        color: ["#72d6cf", "#91c9ef", "#c5a6f5", "#f5c2e7"][index % 4]
+                        x: 66 + Math.cos(angle) * (44 + barLength / 2) - width / 2
+                        y: 66 + Math.sin(angle) * (44 + barLength / 2) - height / 2
+                        rotation: angle * 180 / Math.PI
+                        transformOrigin: Item.Center
                     }
                 }
             }
