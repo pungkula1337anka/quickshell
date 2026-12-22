@@ -172,7 +172,7 @@ PanelWindow {
                     Layout.fillWidth: true
                     text: root.trackTitle
                     color: "#edf2f7"
-                    font.pixelSize: 15
+                    font.pixelSize: 18
                     font.bold: true
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
@@ -263,51 +263,52 @@ PanelWindow {
                     Text { text: root.trackLength > 0 ? root.formatTime(root.trackLength) : "--:--"; color: "#7f8da1"; font.pixelSize: 9; font.family: "monospace" }
                 }
 
-                // Utility icons line up directly above their matching transport buttons.
+                // Two matched three-column rows keep each utility icon centered over its transport control.
                 RowLayout {
                     Layout.fillWidth: true
-                    Layout.leftMargin: 54
-                    Layout.rightMargin: 54
-                    spacing: 0
-                    Text {
-                        Layout.fillWidth: true
-                        text: "♥"
-                        color: "#ff3b55"
-                        font.pixelSize: 20
-                        horizontalAlignment: Text.AlignHCenter
-                    }
-                    Text {
-                        Layout.fillWidth: true
-                        text: playlistToggle.containsMouse ? "󰝚" : "󰝚"
-                        color: playlistToggle.containsMouse ? "#00f5ff" : "#d3dce8"
-                        font.pixelSize: 19
-                        horizontalAlignment: Text.AlignHCenter
-                        MouseArea {
-                            id: playlistToggle
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                playlistDrawer.open = !playlistDrawer.open
-                                if (playlistDrawer.open) playlistProcess.running = true
+                    Layout.leftMargin: 42
+                    Layout.rightMargin: 42
+                    spacing: 8
+                    Repeater {
+                        model: [
+                            { glyph: "󰋑", tint: "#ff5575", action: "favorite" },
+                            { glyph: "󰝚", tint: "#00e5ff", action: "playlist" },
+                            { glyph: "󰆴", tint: "#ff7188", action: "remove" }
+                        ]
+                        delegate: Rectangle {
+                            required property var modelData
+                            Layout.fillWidth: true
+                            height: 42
+                            radius: 9
+                            color: "#202b3a"
+                            border.width: 1
+                            border.color: "#3b4b60"
+                            Text {
+                                anchors.centerIn: parent
+                                text: modelData.glyph
+                                color: modelData.tint
+                                font.pixelSize: 25
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    if (modelData.action === "playlist") {
+                                        playlistDrawer.open = !playlistDrawer.open
+                                        if (playlistDrawer.open) playlistProcess.running = true
+                                    }
+                                }
                             }
                         }
-                    }
-                    Text {
-                        Layout.fillWidth: true
-                        text: "󰆴"
-                        color: "#d3dce8"
-                        font.pixelSize: 18
-                        horizontalAlignment: Text.AlignHCenter
                     }
                 }
 
                 RowLayout {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.fillWidth: true
-                    Layout.leftMargin: 54
-                    Layout.rightMargin: 54
-                    spacing: 0
+                    Layout.leftMargin: 42
+                    Layout.rightMargin: 42
+                    spacing: 8
                     Repeater {
                         model: [
                             { glyph: "󰒮", action: "previous" },
@@ -317,12 +318,17 @@ PanelWindow {
                         delegate: Rectangle {
                             required property var modelData
                             Layout.fillWidth: true
-                            width: 38
-                            height: 30
-                            radius: 7
-                            color: modelData.action === "toggle" ? "#123d55" : "#252e3d"
-                            border.color: modelData.action === "toggle" ? "#00f5ff" : "#4d6380"
-                            Text { anchors.centerIn: parent; text: modelData.glyph; color: "#d3dce8"; font.pixelSize: 16 }
+                            height: 46
+                            radius: 9
+                            color: modelData.action === "toggle" ? "#123d55" : "#202b3a"
+                            border.width: modelData.action === "toggle" ? 1.5 : 1
+                            border.color: modelData.action === "toggle" ? "#00e5ff" : "#3b4b60"
+                            Text {
+                                anchors.centerIn: parent
+                                text: modelData.glyph
+                                color: "#edf5ff"
+                                font.pixelSize: modelData.action === "toggle" ? 27 : 24
+                            }
                             MouseArea {
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor
