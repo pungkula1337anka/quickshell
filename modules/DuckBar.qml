@@ -99,6 +99,7 @@ ShellRoot {
         onOpenRequested: path => {
             shell.selectedSearchPath = path
             searchOpenAction.running = true
+            searchInput.text = ""
             searchInput.focus = false
         }
     }
@@ -291,7 +292,7 @@ ShellRoot {
                                     event.accepted = true
                                 }
                                 Keys.onDownPressed: {
-                                    searchResults.selectedIndex = Math.min(searchResults.results.length - 1, searchResults.selectedIndex + 1)
+                                    searchResults.selectedIndex = Math.max(0, Math.min(searchResults.results.length - 1, searchResults.selectedIndex + 1))
                                     event.accepted = true
                                 }
                                 Keys.onEscapePressed: {
