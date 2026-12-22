@@ -181,8 +181,8 @@ Item {
         color: "transparent"
         Rectangle {
             anchors.fill: parent
-            radius: 18
-            color: "#1e1e2e"
+            radius: configFile.adapter.popupRadius
+            color: configFile.adapter.background
             border.color: root.latest && Number(root.latest.urgency) >= 2
                 ? configFile.adapter.urgentBorderColor : configFile.adapter.borderColor
             border.width: 2
