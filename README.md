@@ -40,10 +40,10 @@ Notification history is stored at ~/.config/quickshell/notification-history.json
 
 Notification popups use a Wayland layer-shell overlay (OSD style), not normal Hyprland windows. The popup timer pauses while the pointer is over the notification and resumes when the pointer leaves.
 
-Copy the example settings file into your Quickshell config directory:
+The example settings file is `notification-config.json` in this repository. If this checkout is already `~/.config/quickshell`, it is in the correct place after pulling. Otherwise copy it into that directory:
 
 ```sh
-cp notification-config.json ~/.config/quickshell/notification-config.json
+cp /path/to/quickshell/notification-config.json ~/.config/quickshell/notification-config.json
 ```
 
 Edit `~/.config/quickshell/notification-config.json` to customize notifications. Changes are read at startup; restart Quickshell after editing. Available settings:
