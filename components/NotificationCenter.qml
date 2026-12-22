@@ -14,6 +14,23 @@ Item {
     property var excludedApps: []
     property var excludedDesktopEntries: []
     property var latest: null
+    property int ageTick: 0
+
+    function timeAgo(timestamp) {
+        const seconds = Math.max(0, Math.floor((Date.now() - Number(timestamp)) / 1000))
+        if (seconds < 60) return "just now"
+        if (seconds < 3600) {
+            const minutes = Math.floor(seconds / 60)
+            return minutes + " min" + (minutes === 1 ? "" : "s") + " ago"
+        }
+        if (seconds < 86400) {
+            const hours = Math.floor(seconds / 3600)
+            return hours + " hour" + (hours === 1 ? "" : "s") + " ago"
+        }
+        const days = Math.floor(seconds / 86400)
+        if (days < 7) return days + " day" + (days === 1 ? "" : "s") + " ago"
+        return Qt.formatDateTime(new Date(Number(timestamp)), "yyyy-MM-dd HH:mm")
+    }
 
     function isExcluded(n) {
         return n.transient
@@ -65,10 +82,15 @@ Item {
             notif.tracked = true
             root.latest = notif
             root.addToHistory(notif)
-            popupWindow.visible = true
+            popupWindow.show()
+            popupWindow.raise()
             popupWindow.requestActivate()
             popupTimer.restart()
-            if (root.soundFile.length > 0) soundProcess.running = true
+            if (root.soundFile.length > 0) {
+                // Stop an in-progress playback before starting the sound again.
+                soundProcess.running = false
+                Qt.callLater(() => soundProcess.running = true)
+            }
         }
     }
     Process {
@@ -90,6 +112,13 @@ Item {
     }
 
     Timer {
+        interval: 30000
+        running: true
+        repeat: true
+        onTriggered: root.ageTick++
+    }
+
+    Timer {
         id: popupTimer
         interval: root.latest && root.latest.expireTimeout > 0
             ? Math.max(4000, root.latest.expireTimeout * 1000) : 9000
@@ -102,12 +131,18 @@ Item {
         id: popupWindow
         visible: false
         title: "Quack Notification"
-        flags: Qt.FramelessWindowHint
+        flags: Qt.Window | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
         width: 560
         height: 230
         x: Screen.width - width - 24
         y: 48
         color: "transparent"
+        onVisibleChanged: {
+            if (visible) {
+                raise()
+                requestActivate()
+            }
+        }
         Rectangle {
             anchors.fill: parent
             radius: 18
@@ -217,8 +252,9 @@ Item {
                                 Layout.fillWidth: true; elide: Text.ElideRight
                             }
                             Text {
-                                text: Qt.formatDateTime(new Date(modelData.timestamp), "yyyy-MM-dd HH:mm")
+                                text: root.timeAgo(modelData.timestamp) + " · " + Qt.formatDateTime(new Date(modelData.timestamp), "yyyy-MM-dd HH:mm")
                                 color: "#6c7086"; font.pixelSize: 10
+                                property int refreshAge: root.ageTick
                             }
                             Button { text: "Remove"; onClicked: root.removeHistoryItem(modelData.timestamp) }
                         }
