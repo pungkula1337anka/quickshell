@@ -53,19 +53,16 @@ Item {
     }
 
     MouseArea {
+        id: workspaceMouse
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: Hyprland.dispatch("workspace " + root.workspaceData.id)
+        onClicked: mouse => {
+            if (mouse.button === Qt.LeftButton)
+                Hyprland.dispatch("workspace " + root.workspaceData.id)
+        }
     }
 
-    scale: hoverArea.containsMouse ? 1.06 : 1
+    scale: workspaceMouse.containsMouse ? 1.06 : 1
     Behavior on scale { NumberAnimation { duration: 110 } }
-
-    MouseArea {
-        id: hoverArea
-        anchors.fill: parent
-        hoverEnabled: true
-        acceptedButtons: Qt.NoButton
-    }
 }
