@@ -5,8 +5,16 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 
-Item {
+Window {
     id: root
+    visible: query.length > 0
+    title: "Quack Search"
+    flags: Qt.FramelessWindowHint
+    width: 460
+    height: 390
+    minimumWidth: 340
+    minimumHeight: 180
+    color: "transparent"
 
     property string query: ""
     property Item anchorItem: null
@@ -60,11 +68,6 @@ Item {
 
     x: root.anchorItem ? root.anchorItem.mapToGlobal(Qt.point(0, root.anchorItem.height + 7)).x : 0
     y: root.anchorItem ? root.anchorItem.mapToGlobal(Qt.point(0, root.anchorItem.height + 7)).y : 0
-
-    Shortcut {
-        sequence: "Escape"
-        onActivated: root.visible = false
-    }
 
     Rectangle {
         anchors.fill: parent
@@ -174,6 +177,4 @@ Item {
             verticalAlignment: Text.AlignVCenter
         }
     }
-    }
-
 }
