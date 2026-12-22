@@ -58,6 +58,35 @@ When no MPRIS player is available, either play control starts MPV with this
 playlist. If this repository is not already `~/.config/quickshell`, copy
 `media-config.json` there. Restart Quickshell after changing the CAVA config.
 
+### Left-side file shortcuts
+
+DuckBar includes an optional vertical shortcut panel on the left side of the screen.
+It opens each configured file or directory with the system default handler via
+`xdg-open`. The panel reads `~/.config/quickshell/shortcut-config.json` and
+reloads the file when it changes.
+
+If this checkout is not already `~/.config/quickshell`, copy the example file:
+
+```sh
+cp /path/to/quickshell/shortcut-config.json ~/.config/quickshell/shortcut-config.json
+```
+
+Configure the list with a display label (`text`), a Nerd Font icon (`icon`),
+and a filesystem path (`path`):
+
+```json
+{
+  "shortcuts": [
+    { "text": "Documents", "icon": "󰈙", "path": "~/Documents" },
+    { "text": "Projects", "icon": "󰉋", "path": "~/Projects" }
+  ]
+}
+```
+
+Paths may be absolute or start with `~/` or `$HOME/`. Add, remove, or reorder
+entries in the array to customize the panel. Restart Quickshell after changing
+the QML files; JSON changes are watched automatically.
+
 ### Calendar files
 
 The calendar menu opens GNOME Calendar, imports an `.ics` file by copying it to

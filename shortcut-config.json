@@ -1,0 +1,24 @@
+{
+  "shortcuts": [
+    {
+      "text": "Home",
+      "icon": "󰋜",
+      "path": "~"
+    },
+    {
+      "text": "Documents",
+      "icon": "󰈙",
+      "path": "~/Documents"
+    },
+    {
+      "text": "Downloads",
+      "icon": "󰇚",
+      "path": "~/Downloads"
+    },
+    {
+      "text": "Pictures",
+      "icon": "󰉏",
+      "path": "~/Pictures"
+    }
+  ]
+}
