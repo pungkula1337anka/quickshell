@@ -85,7 +85,11 @@ PanelWindow {
     }
 
     Process { id: previousProcess; command: ["playerctl", "previous"] }
-    Process { id: toggleProcess; command: ["playerctl", "play-pause"] }
+    Process {
+        id: toggleProcess
+        command: ["sh", "-lc",
+            "if playerctl status >/dev/null 2>&1; then playerctl play-pause; else playlist=$(jq -r '.defaultPlaylist // \"/Pool/playlist.m3u\"' \"$HOME/.config/quickshell/media-config.json\" 2>/dev/null); [ -n \"$playlist\" ] || playlist=/Pool/playlist.m3u; mpv --playlist=\"$playlist\"; fi"]
+    }
     Process { id: nextProcess; command: ["playerctl", "next"] }
 
     Timer {
