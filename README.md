@@ -17,11 +17,31 @@ The panel expects these commands to be available in `PATH`:
 - `brightnessctl`, `hyprsunset`
 - `curl` (weather lookup through wttr.in)
 - `gnome-calendar`, `zenity` (calendar and ICS file picker)
-- `mpv` (notification sound playback), `playerctl`, `wlogout`
+- `mpv` (notification sound playback and default playlist), `playerctl`, `cava`, `wlogout`
 - Existing optional DuckBar commands: `yo`, `duckPUCK`, `zigduck-cli`, `zigduck-qt`, `jq`
 
 Some indicators are optional, if a command is absent, its status may show as unavailable.
 
+
+### Media player
+
+The media popup uses CAVA to render a live four-band audio spectrum around the
+current MPRIS player's cover art. Install CAVA and ensure its PulseAudio/PipeWire
+Pulse input is available. The included `media-cava.conf` configures the four
+ASCII bands consumed by the popup.
+
+The default playlist is configured in
+`~/.config/quickshell/media-config.json`:
+
+```json
+{
+  "defaultPlaylist": "/Pool/playlist.m3u"
+}
+```
+
+When no MPRIS player is active, either play control starts MPV with this playlist.
+If this repository is not already `~/.config/quickshell`, copy
+`media-config.json` there. Restart Quickshell after changing the CAVA config.
 
 ### Calendar files
 
