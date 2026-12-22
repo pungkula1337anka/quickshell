@@ -203,6 +203,17 @@ Item {
         exclusionMode: ExclusionMode.Ignore
         focusable: false
         color: "transparent"
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.RightButton
+            onClicked: mouse => {
+                if (mouse.button === Qt.RightButton) {
+                    popupTimer.stop()
+                    popupWindow.visible = false
+                }
+            }
+            z: 10
+        }
         Rectangle {
             anchors.fill: parent
             radius: configFile.adapter.popupRadius
@@ -229,8 +240,7 @@ Item {
                     color: configFile.adapter.appColor; font.pixelSize: configFile.adapter.popupAppFontSize; font.bold: true
                     Layout.fillWidth: true; elide: Text.ElideRight
                 }
-                Button { text: "×"; onClicked: { popupTimer.stop(); popupWindow.visible = false } }
-            }
+             }
             Text {
                 Layout.fillWidth: true
                 text: root.latest ? (root.latest.summary || "") : ""
@@ -249,12 +259,7 @@ Item {
                     text: root.latest ? Qt.formatDateTime(new Date(), "HH:mm") : ""
                     color: configFile.adapter.mutedColor; font.pixelSize: configFile.adapter.popupMetaFontSize; Layout.fillWidth: true
                 }
-                Button { text: "History"; onClicked: { popupTimer.stop(); popupWindow.visible = false; root.openHistory() } }
-                Button {
-                    text: "Dismiss"
-                    onClicked: { popupTimer.stop(); if (root.latest) root.latest.dismiss(); popupWindow.visible = false }
-                }
-            }
+             }
         }
     }
 
@@ -295,8 +300,21 @@ Item {
                     Text { text: "Notification history"; color: configFile.adapter.historyForeground; font.pixelSize: configFile.adapter.historyTitleFontSize; font.bold: true }
                     Text { text: root.history.length + " saved notifications"; color: configFile.adapter.historyMutedColor; font.pixelSize: 12 }
                 }
-                Button { text: "Clear all"; enabled: root.history.length > 0; onClicked: root.clearHistory() }
-                Button { text: "Close"; onClicked: historyWindow.visible = false }
+                Button {
+                    enabled: root.history.length > 0
+                    flat: true
+                    padding: 6
+                    onClicked: root.clearHistory()
+                    contentItem: Text { text: "🗑"; color: "#f38ba8"; font.pixelSize: 22; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                    background: Rectangle { color: "transparent" }
+                }
+                Button {
+                    flat: true
+                    padding: 6
+                    onClicked: historyWindow.visible = false
+                    contentItem: Text { text: "×"; color: configFile.adapter.historyForeground; font.pixelSize: 28; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                    background: Rectangle { color: "transparent" }
+                }
             }
             Rectangle { Layout.fillWidth: true; height: 1; color: configFile.adapter.historySeparatorColor }
             ListView {
@@ -325,7 +343,13 @@ Item {
                                     : ""
                                 color: configFile.adapter.historyMutedColor; font.pixelSize: configFile.adapter.historyMetaFontSize
                             }
-                            Button { text: "Remove"; onClicked: root.removeHistoryItem(modelData.timestamp) }
+                            Button {
+                                flat: true
+                                padding: 4
+                                onClicked: root.removeHistoryItem(modelData.timestamp)
+                                contentItem: Text { text: "🗑"; color: "#f38ba8"; font.pixelSize: 17; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                                background: Rectangle { color: "transparent" }
+                            }
                         }
                         Text {
                             Layout.fillWidth: true; text: modelData.summary
