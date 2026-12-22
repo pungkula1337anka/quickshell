@@ -573,8 +573,14 @@ ShellRoot {
                     id: notificationMouse
                     anchors.fill: parent
                     hoverEnabled: true
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: notificationCenter.openHistory()
+                    onClicked: mouse => {
+                        if (mouse.button === Qt.RightButton)
+                            notificationCenter.clearHistory()
+                        else
+                            notificationCenter.openHistory()
+                    }
                 }
             }
 
