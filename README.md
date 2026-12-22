@@ -72,20 +72,39 @@ cp /path/to/quickshell/shortcut-config.json ~/.config/quickshell/shortcut-config
 ```
 
 Configure the list with a display label (`text`), a Nerd Font icon (`icon`),
-and a filesystem path (`path`):
+and a filesystem path (`path`). The panel is transparent, stays very faint until
+the pointer hovers over it, and grows only as tall as the configured entries.
+Click an entry to open its path. To create expandable folders, add an optional
+`children` array; clicking a parent with children expands or collapses its tree:
 
 ```json
 {
   "shortcuts": [
-    { "text": "Documents", "icon": "󰈙", "path": "~/Documents" },
-    { "text": "Projects", "icon": "󰉋", "path": "~/Projects" }
+    { "text": "Home", "icon": "󰋜", "path": "~" },
+    {
+      "text": "Projects",
+      "icon": "󰉋",
+      "path": "~/Projects",
+      "children": [
+        { "text": "App", "icon": "󰈙", "path": "~/Projects/App" },
+        {
+          "text": "Work",
+          "icon": "󰉋",
+          "path": "~/Projects/Work",
+          "children": [
+            { "text": "Notes", "icon": "󰈙", "path": "~/Projects/Work/Notes" }
+          ]
+        }
+      ]
+    }
   ]
 }
 ```
 
 Paths may be absolute or start with `~/` or `$HOME/`. Add, remove, or reorder
-entries in the array to customize the panel. Restart Quickshell after changing
-the QML files; JSON changes are watched automatically.
+entries in the array to customize the panel. Entries without `children` open
+their path directly. Restart Quickshell after changing the QML files; JSON
+changes are watched automatically.
 
 ### Calendar files
 
