@@ -39,8 +39,23 @@ The default playlist is configured in
 }
 ```
 
-When no MPRIS player is active, either play control starts MPV with this playlist.
-If this repository is not already `~/.config/quickshell`, copy
+The popup discovers MPRIS players through `playerctl` and prefers a player
+that is currently playing. Both VLC and MPV are supported when their MPRIS
+interfaces are available:
+
+- **MPV:** install/enable the `mpv-mpris` script/plugin, then restart MPV.
+  MPV does not expose MPRIS by itself. The plugin is commonly packaged as
+  `mpv-mpris`; otherwise install it using its upstream instructions.
+- **VLC:** enable the D-Bus control interface in VLC's preferences (Show
+  settings: All → Interface → Control interfaces → D-Bus), then restart VLC.
+  Make sure the VLC D-Bus interface plugin is installed.
+
+Check detection with `playerctl -l`. VLC or MPV should appear in that list
+while running. If the list is empty, the popup cannot read track details or
+playback state yet.
+
+When no MPRIS player is available, either play control starts MPV with this
+playlist. If this repository is not already `~/.config/quickshell`, copy
 `media-config.json` there. Restart Quickshell after changing the CAVA config.
 
 ### Calendar files
