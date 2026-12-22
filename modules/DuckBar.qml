@@ -15,6 +15,41 @@ import "../components"
 ShellRoot {
     id: shell
 
+    // Control DuckBar windows from the terminal or Hyprland keybindings:
+    // qs ipc call duckbar toggleMedia
+    // qs ipc call duckbar toggleTransport
+    IpcHandler {
+        target: "duckbar"
+
+        function toggleMedia(): void {
+            shell.mediaPopupVisible = !shell.mediaPopupVisible
+            if (shell.mediaPopupVisible)
+                mediaPopupDismissTimer.stop()
+        }
+
+        function openMedia(): void {
+            shell.mediaPopupVisible = true
+            mediaPopupDismissTimer.stop()
+        }
+
+        function closeMedia(): void {
+            shell.mediaPopupVisible = false
+            mediaPopupDismissTimer.stop()
+        }
+
+        function toggleTransport(): void {
+            transportWindow.visible = !transportWindow.visible
+        }
+
+        function openTransport(): void {
+            transportWindow.visible = true
+        }
+
+        function closeTransport(): void {
+            transportWindow.visible = false
+        }
+    }
+
     NotificationCenter { id: notificationCenter }
 
     WorkspaceOverview {
