@@ -92,6 +92,8 @@ ShellRoot {
     Process { id: launcherAction; command: ["sh", "-lc", "hyprlauncher"] }
     Process { id: searchOpenAction; command: ["xdg-open", shell.selectedSearchPath] }
 
+    TransportWindow { id: transportWindow }
+
     SearchResults {
         id: searchResults
         query: searchInput.text.trim()
@@ -327,20 +329,20 @@ ShellRoot {
 
 
                 Text {
-                    text: "󰚌"
-                    color: mediaMouse.containsMouse ? "#ffffff" : "#94e2d5"
+                    text: "🚦"
+                    color: transportMouse.containsMouse ? "#ffffff" : "#94e2d5"
                     Behavior on color { ColorAnimation { duration: 110 } }
                     font.pixelSize: 15
-                    scale: mediaMouse.containsMouse ? 1.08 : 1.0
+                    scale: transportMouse.containsMouse ? 1.08 : 1.0
                     Behavior on scale { NumberAnimation { duration: 110 } }
-                    Rectangle { anchors.fill: parent; radius: 4; color: mediaMouse.containsMouse ? "#3a89b4fa" : "transparent"; z: -1; Behavior on color { ColorAnimation { duration: 110 } } }
+                    Rectangle { anchors.fill: parent; radius: 4; color: transportMouse.containsMouse ? "#3a89b4fa" : "transparent"; z: -1; Behavior on color { ColorAnimation { duration: 110 } } }
                     padding: 5
                     MouseArea {
-                        id: mediaMouse
+                        id: transportMouse
                         hoverEnabled: true
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: mediaAction.running = true
+                        onClicked: transportWindow.visible = true
                     }
                 }
 
