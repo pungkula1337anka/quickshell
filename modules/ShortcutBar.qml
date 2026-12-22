@@ -10,8 +10,9 @@ Item {
     id: root
 
     property string selectedPath: ""
+    property string selectedCommand: "xdg-open"
 
-    function openPath(path) {
+    function openPath(path, command) {
         const home = Quickshell.env("HOME")
         if (!path || !home)
             return
@@ -27,6 +28,13 @@ Item {
         else
             selectedPath = path
 
+        if (command === "$FILE_MANAGER")
+            selectedCommand = Quickshell.env("FILE_MANAGER") || "xdg-open"
+        else if (command === "$EDITOR")
+            selectedCommand = Quickshell.env("EDITOR") || "vi"
+        else
+            selectedCommand = command || "xdg-open"
+
         openShortcut.running = true
     }
 
@@ -36,6 +44,7 @@ Item {
         watchChanges: true
 
         JsonAdapter {
+            property real idleOpacity: 12
             property var shortcuts: [
                 { "text": "Home", "icon": "󰋜", "path": Quickshell.env("HOME") },
                 { "text": "Documents", "icon": "󰈙", "path": Quickshell.env("HOME") + "/Documents" },
@@ -49,7 +58,7 @@ Item {
 
     Process {
         id: openShortcut
-        command: ["xdg-open", root.selectedPath]
+        command: [root.selectedCommand, root.selectedPath]
     }
 
     // Recursive delegate: entries with a children array can be expanded.
@@ -117,7 +126,7 @@ Item {
                         if (modelData.children && modelData.children.length > 0)
                             entryColumn.expanded = !entryColumn.expanded
                         else
-                            root.openPath(modelData.path)
+                            root.openPath(modelData.path, modelData.command)
                     }
                 }
             }
@@ -160,7 +169,7 @@ Item {
             }
             width: 50
             spacing: 3
-            opacity: barHover.hovered ? 1.0 : 0.12
+            opacity: barHover.hovered ? 1.0 : Math.max(0, Math.min(1, (shortcutConfig.adapter.idleOpacity || 0) / 100))
 
             Behavior on opacity {
                 NumberAnimation { duration: 140 }
