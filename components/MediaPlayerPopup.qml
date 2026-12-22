@@ -141,12 +141,13 @@ PanelWindow {
         id: playerCard
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
-        width: 420
-        height: 280
+        width: 380
+        height: 430
         radius: 12
         color: "#10151e"
         border.width: 1
         border.color: "#00d9ff"
+        clip: false
 
         HoverHandler {
             onHoveredChanged: {
@@ -155,15 +156,16 @@ PanelWindow {
             }
         }
 
-        RowLayout {
+        ColumnLayout {
             anchors.fill: parent
-            anchors.margins: 14
-            spacing: 15
+            anchors.margins: 12
+            spacing: 4
+
             Item {
+                Layout.alignment: Qt.AlignHCenter
                 Layout.preferredWidth: 240
                 Layout.preferredHeight: 240
 
-                // Circular album art with an oversized, high-energy radial spectrum.
                 Rectangle {
                     id: circularCover
                     anchors.centerIn: parent
@@ -192,7 +194,6 @@ PanelWindow {
                     }
                 }
 
-                // More spokes, heavier strokes, and an aggressive curve exaggerate peaks.
                 Repeater {
                     model: 48
                     delegate: Rectangle {
@@ -203,11 +204,8 @@ PanelWindow {
                         width: barLength
                         height: 6
                         radius: 3
-                        // Full-spectrum neon rainbow; louder audio pushes the hue further.
                         color: Qt.hsva((index / 48 + level * 0.5) % 1, 1.0, 1.0, 1.0)
-                        Behavior on color {
-                            ColorAnimation { duration: 130 }
-                        }
+                        Behavior on color { ColorAnimation { duration: 130 } }
                         x: 120 + Math.cos(angle) * (44 + barLength / 2) - width / 2
                         y: 120 + Math.sin(angle) * (44 + barLength / 2) - height / 2
                         rotation: angle * 180 / Math.PI
@@ -215,63 +213,150 @@ PanelWindow {
                     }
                 }
             }
-            ColumnLayout {
+
+            RowLayout {
                 Layout.fillWidth: true
-                Layout.fillHeight: true
-                spacing: 7
-                RowLayout {
-                    Layout.fillWidth: true
-                    Text { text: "AUDIO / LIVE"; color: "#00f5ff"; font.pixelSize: 9; font.bold: true; font.letterSpacing: 1.4 }
-                    Item { Layout.fillWidth: true }
-                    Rectangle { width: 7; height: 7; radius: 4; color: root.playbackStatus === "Playing" ? "#39ff14" : "#596477" }
-                    Text { text: root.playbackStatus.toUpperCase(); color: "#a6b5c5"; font.pixelSize: 9; font.bold: true }
-                }
-                Text { Layout.fillWidth: true; text: root.trackTitle; color: "#edf2f7"; font.pixelSize: 16; font.bold: true; elide: Text.ElideRight }
-                Text { Layout.fillWidth: true; text: root.trackArtist + (root.trackAlbum.length ? "  ·  " + root.trackAlbum : ""); color: "#91a0b3"; font.pixelSize: 10; elide: Text.ElideRight }
-                Item { Layout.fillHeight: true }
-                Rectangle {
-                    Layout.fillWidth: true
-                    height: 4
-                    radius: 2
-                    color: "#25354d"
-                    Rectangle { width: parent.width * root.progress; height: parent.height; radius: 2; color: "#72d6cf" }
-                }
-                RowLayout {
-                    Layout.fillWidth: true
-                    Text { text: root.formatTime(root.position); color: "#7f8da1"; font.pixelSize: 9; font.family: "monospace" }
-                    Item { Layout.fillWidth: true }
-                    Text { text: root.trackLength > 0 ? root.formatTime(root.trackLength) : "--:--"; color: "#7f8da1"; font.pixelSize: 9; font.family: "monospace" }
-                }
-                RowLayout {
-                    Layout.alignment: Qt.AlignHCenter
-                    spacing: 22
-                    Repeater {
-                        model: [
-                            { glyph: "󰒮", action: "previous" },
-                            { glyph: root.playbackStatus === "Playing" ? "󰏤" : "󰐊", action: "toggle" },
-                            { glyph: "󰒭", action: "next" }
-                        ]
-                        delegate: Rectangle {
-                            required property var modelData
-                            width: modelData.action === "toggle" ? 36 : 28
-                            height: 28
-                            radius: 7
-                            color: modelData.action === "toggle" ? "#123d55" : "#252e3d"
-                            border.color: modelData.action === "toggle" ? "#00f5ff" : "#4d6380"
-                            Text { anchors.centerIn: parent; text: modelData.glyph; color: "#d3dce8"; font.pixelSize: 16 }
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    if (modelData.action === "previous") previousProcess.running = true
-                                    else if (modelData.action === "next") nextProcess.running = true
-                                    else toggleProcess.running = true
-                                }
+                Text { text: "AUDIO / LIVE"; color: "#00f5ff"; font.pixelSize: 9; font.bold: true; font.letterSpacing: 1.4 }
+                Item { Layout.fillWidth: true }
+                Rectangle { width: 7; height: 7; radius: 4; color: root.playbackStatus === "Playing" ? "#39ff14" : "#596477" }
+                Text { text: root.playbackStatus.toUpperCase(); color: "#a6b5c5"; font.pixelSize: 9; font.bold: true }
+            }
+            Text { Layout.fillWidth: true; text: root.trackTitle; color: "#edf2f7"; font.pixelSize: 16; font.bold: true; elide: Text.ElideRight }
+            Text { Layout.fillWidth: true; text: root.trackArtist + (root.trackAlbum.length ? "  ·  " + root.trackAlbum : ""); color: "#91a0b3"; font.pixelSize: 10; elide: Text.ElideRight }
+            Rectangle {
+                Layout.fillWidth: true
+                height: 4
+                radius: 2
+                color: "#25354d"
+                Rectangle { width: parent.width * root.progress; height: parent.height; radius: 2; color: "#72d6cf" }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Text { text: root.formatTime(root.position); color: "#7f8da1"; font.pixelSize: 9; font.family: "monospace" }
+                Item { Layout.fillWidth: true }
+                Text { text: root.trackLength > 0 ? root.formatTime(root.trackLength) : "--:--"; color: "#7f8da1"; font.pixelSize: 9; font.family: "monospace" }
+            }
+            RowLayout {
+                Layout.alignment: Qt.AlignHCenter
+                spacing: 12
+                Repeater {
+                    model: [
+                        { glyph: "󰒮", action: "previous" },
+                        { glyph: root.playbackStatus === "Playing" ? "󰏤" : "󰐊", action: "toggle" },
+                        { glyph: "󰒭", action: "next" }
+                    ]
+                    delegate: Rectangle {
+                        required property var modelData
+                        width: modelData.action === "toggle" ? 36 : 28
+                        height: 28
+                        radius: 7
+                        color: modelData.action === "toggle" ? "#123d55" : "#252e3d"
+                        border.color: modelData.action === "toggle" ? "#00f5ff" : "#4d6380"
+                        Text { anchors.centerIn: parent; text: modelData.glyph; color: "#d3dce8"; font.pixelSize: 16 }
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                if (modelData.action === "previous") previousProcess.running = true
+                                else if (modelData.action === "next") nextProcess.running = true
+                                else toggleProcess.running = true
                             }
+                        }
+                    }
+                }
+                Item { Layout.preferredWidth: 8 }
+                Text {
+                    text: "♥"
+                    color: "#ff3b55"
+                    font.pixelSize: 20
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor }
+                }
+                Text {
+                    text: "󰆴"
+                    color: "#d3dce8"
+                    font.pixelSize: 18
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor }
+                }
+                Text {
+                    text: "󰝚"
+                    color: playlistToggle.containsMouse ? "#00f5ff" : "#d3dce8"
+                    font.pixelSize: 19
+                    MouseArea {
+                        id: playlistToggle
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            playlistDrawer.open = !playlistDrawer.open
+                            if (playlistDrawer.open) playlistProcess.running = true
                         }
                     }
                 }
             }
         }
+
+        Process {
+            id: playlistProcess
+            command: ["sh", "-lc", "playlist=$(jq -r '.defaultPlaylist // \"/Pool/playlist.m3u\"' \"$HOME/.config/quickshell/media-config.json\" 2>/dev/null); [ -n \"$playlist\" ] || playlist=/Pool/playlist.m3u; [ -r \"$playlist\" ] && grep -v '^#' \"$playlist\" | sed '/^[[:space:]]*$/d' || true"]
+            stdout: StdioCollector {
+                onStreamFinished: playlistDrawer.entries = text.trim().length ? text.trim().split("\n") : []
+            }
+        }
+
+        Rectangle {
+            id: playlistDrawer
+            property bool open: false
+            property var entries: []
+            x: open ? playerCard.width - width - 8 : playerCard.width + 4
+            y: 42
+            width: 170
+            height: 330
+            radius: 9
+            color: "#182231"
+            border.width: 1
+            border.color: "#00d9ff"
+            visible: x < playerCard.width
+            z: 5
+            Behavior on x { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: 10
+                spacing: 8
+                RowLayout {
+                    Layout.fillWidth: true
+                    Text { text: "PLAYLIST"; color: "#00f5ff"; font.pixelSize: 10; font.bold: true; letterSpacing: 1 }
+                    Item { Layout.fillWidth: true }
+                    Text {
+                        text: "×"
+                        color: "#a6b5c5"
+                        font.pixelSize: 17
+                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: playlistDrawer.open = false }
+                    }
+                }
+                ListView {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    clip: true
+                    model: playlistDrawer.entries
+                    spacing: 5
+                    delegate: Text {
+                        required property string modelData
+                        width: ListView.view.width
+                        text: modelData.split("/").pop()
+                        color: "#d3dce8"
+                        font.pixelSize: 10
+                        elide: Text.ElideRight
+                    }
+                    ScrollBar.vertical: ScrollBar { }
+                }
+                Text {
+                    text: playlistDrawer.entries.length + " tracks"
+                    color: "#7f8da1"
+                    font.pixelSize: 9
+                }
+            }
+        }
     }
+}
 }
