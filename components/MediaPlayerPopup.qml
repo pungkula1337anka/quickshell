@@ -1,12 +1,12 @@
 // Compact, LVGL-inspired MPRIS player popup for DuckBar.
 import QtQuick
+import QtQuick.Window
 import QtQuick.Layouts
 import QtQuick.Controls
 import Quickshell
-import Quickshell.Wayland
 import Quickshell.Io
 
-PanelWindow {
+Window {
     id: root
 
     property bool hovered: false
@@ -24,18 +24,19 @@ PanelWindow {
     signal hoverChanged(bool hovered)
 
     visible: false
-    anchors {
-        top: true
-        left: true
-        right: true
-    }
-    margins.top: 40
+    title: "DuckBar Media Player"
+    flags: Qt.Window | Qt.FramelessWindowHint
+    x: Math.max(0, (Screen.width - width) / 2)
+    y: 40
+    width: 550
     height: 470
-    exclusiveZone: 0
     color: "transparent"
-    focusable: false
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "duckbar:media-player"
+    onVisibleChanged: {
+        if (visible) {
+            raise()
+            requestActivate()
+        }
+    }
 
     function formatTime(seconds) {
         const value = Math.max(0, Math.floor(Number(seconds) || 0))
