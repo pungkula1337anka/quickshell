@@ -283,7 +283,7 @@ PanelWindow {
                                 anchors.centerIn: parent
                                 text: modelData.glyph
                                 color: modelData.tint
-                                font.pixelSize: 34
+                                font.pixelSize: 44
                             }
                             MouseArea {
                                 anchors.fill: parent
@@ -319,7 +319,7 @@ PanelWindow {
                                 anchors.centerIn: parent
                                 text: modelData.glyph
                                 color: modelData.action === "toggle" ? "#00e5ff" : "#edf5ff"
-                                font.pixelSize: modelData.action === "toggle" ? 38 : 34
+                                font.pixelSize: modelData.action === "toggle" ? 48 : 44
                             }
                             MouseArea {
                                 anchors.fill: parent
