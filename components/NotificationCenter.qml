@@ -198,8 +198,8 @@ Item {
             top: configFile.adapter.popupTop
             right: configFile.adapter.popupRight
         }
-        implicitWidth: configFile.adapter.popupWidth
-        implicitHeight: configFile.adapter.popupHeight
+        width: configFile.adapter.popupWidth
+        height: configFile.adapter.popupHeight
         exclusionMode: ExclusionMode.Ignore
         focusable: false
         color: "transparent"
