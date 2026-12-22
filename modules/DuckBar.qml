@@ -95,7 +95,7 @@ ShellRoot {
     SearchResults {
         id: searchResults
         query: searchInput.text.trim()
-        selectedIndex: shell.selectedSearchIndex
+        anchorItem: searchInput
         onOpenRequested: path => {
             shell.selectedSearchPath = path
             searchOpenAction.running = true
@@ -287,11 +287,11 @@ ShellRoot {
                                         searchResults.openSelected()
                                 }
                                 Keys.onUpPressed: {
-                                    shell.selectedSearchIndex = Math.max(0, shell.selectedSearchIndex - 1)
+                                    searchResults.selectedIndex = Math.max(0, searchResults.selectedIndex - 1)
                                     event.accepted = true
                                 }
                                 Keys.onDownPressed: {
-                                    shell.selectedSearchIndex = Math.min(searchResults.results.length - 1, shell.selectedSearchIndex + 1)
+                                    searchResults.selectedIndex = Math.min(searchResults.results.length - 1, searchResults.selectedIndex + 1)
                                     event.accepted = true
                                 }
                                 Keys.onEscapePressed: {
