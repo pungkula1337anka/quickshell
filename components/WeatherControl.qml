@@ -13,6 +13,18 @@ import Quickshell.Io
 Item {
     id: root
 
+    // Shared popup auto-hide settings (same configuration as the media player).
+    FileView {
+        id: popupAutoHideConfig
+        path: Quickshell.env("HOME") + "/.config/quickshell/media-popup-config.json"
+        watchChanges: true
+        JsonAdapter {
+            property bool autoHide: true
+            property int hideDelaySeconds: 2
+        }
+        onLoadFailed: writeAdapter()
+    }
+
     scale: weatherMouse.containsMouse ? 1.08 : 1.0
     Behavior on scale { NumberAnimation { duration: 110 } }
 
@@ -160,6 +172,30 @@ Item {
         width: 304
         height: 548
         color: "transparent"
+        onVisibleChanged: {
+            if (visible && popupAutoHideConfig.adapter.autoHide)
+                weatherPopupDismissTimer.restart()
+            else
+                weatherPopupDismissTimer.stop()
+        }
+
+        HoverHandler {
+            id: weatherPopupHover
+            onHoveredChanged: {
+                if (hovered) weatherPopupDismissTimer.stop()
+                else if (weatherPopup.visible && popupAutoHideConfig.adapter.autoHide)
+                    weatherPopupDismissTimer.restart()
+            }
+        }
+        Timer {
+            id: weatherPopupDismissTimer
+            interval: Math.max(0, popupAutoHideConfig.adapter.hideDelaySeconds) * 1000
+            repeat: false
+            onTriggered: {
+                if (popupAutoHideConfig.adapter.autoHide && !weatherPopupHover.hovered)
+                    weatherPopup.visible = false
+            }
+        }
 
         Shortcut { sequence: "Escape"; onActivated: weatherPopup.visible = false }
 
