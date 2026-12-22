@@ -400,58 +400,5 @@ PanelWindow {
             }
         }
 
-        Rectangle {
-            id: playlistDrawer
-            property bool open: false
-            property var entries: []
-            x: open ? playerCard.width - width - 8 : playerCard.width + 4
-            y: 42
-            width: 170
-            height: 330
-            radius: 9
-            color: "#182231"
-            border.width: 1
-            border.color: "#00d9ff"
-            visible: x < playerCard.width
-            z: 5
-            Behavior on x { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-
-            ColumnLayout {
-                anchors.fill: parent
-                anchors.margins: 10
-                spacing: 8
-                RowLayout {
-                    Layout.fillWidth: true
-                    Item { Layout.fillWidth: true }
-                    Text {
-                        text: "×"
-                        color: "#a6b5c5"
-                        font.pixelSize: 17
-                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: playlistDrawer.open = false }
-                    }
-                }
-                ListView {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    clip: true
-                    model: playlistDrawer.entries
-                    spacing: 5
-                    delegate: Text {
-                        required property string modelData
-                        width: ListView.view.width
-                        text: modelData.split("/").pop()
-                        color: "#d3dce8"
-                        font.pixelSize: 10
-                        elide: Text.ElideRight
-                    }
-                    ScrollBar.vertical: ScrollBar { }
-                }
-                Text {
-                    text: playlistDrawer.entries.length + " tracks"
-                    color: "#7f8da1"
-                    font.pixelSize: 9
-                }
-            }
-        }
     }
 }
