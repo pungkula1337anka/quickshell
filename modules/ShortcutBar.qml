@@ -52,88 +52,118 @@ Item {
         command: ["xdg-open", root.selectedPath]
     }
 
+    // Recursive delegate: entries with a children array can be expanded.
+    Component {
+        id: shortcutEntry
+
+        Column {
+            id: entryColumn
+            required property var modelData
+            property bool expanded: false
+            property int level: parent && parent.level !== undefined ? parent.level + 1 : 0
+            width: 56
+            spacing: 1
+
+            Rectangle {
+                width: parent.width
+                height: 42
+                radius: 7
+                color: entryMouse.containsMouse ? "#3389b4fa" : "transparent"
+
+                Behavior on color {
+                    ColorAnimation { duration: 110 }
+                }
+
+                Column {
+                    anchors.centerIn: parent
+                    width: parent.width - 6
+                    spacing: 1
+
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: modelData.icon || "󰉋"
+                        color: entryMouse.containsMouse ? "#ffffff" : "#89b4fa"
+                        font.pixelSize: 19
+                    }
+
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: parent.width
+                        text: modelData.text || ""
+                        color: "#cdd6f4"
+                        font.pixelSize: 9
+                        horizontalAlignment: Text.AlignHCenter
+                        elide: Text.ElideRight
+                    }
+                }
+
+                Text {
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.rightMargin: 3
+                    text: entryColumn.expanded ? "⌄" : "›"
+                    visible: modelData.children && modelData.children.length > 0
+                    color: "#cdd6f4"
+                    font.pixelSize: 12
+                }
+
+                MouseArea {
+                    id: entryMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        if (modelData.children && modelData.children.length > 0)
+                            entryColumn.expanded = !entryColumn.expanded
+                        else
+                            root.openPath(modelData.path)
+                    }
+                }
+            }
+
+            Repeater {
+                model: entryColumn.expanded && modelData.children ? modelData.children : []
+                delegate: shortcutEntry
+            }
+        }
+    }
+
     PanelWindow {
         id: panel
         anchors {
             left: true
             top: true
-            bottom: true
         }
         margins {
             left: 8
             top: 42
-            bottom: 8
         }
         implicitWidth: 62
+        implicitHeight: contentColumn.implicitHeight + 12
         color: "transparent"
+        opacity: barHover.hovered ? 1.0 : 0.12
         exclusiveZone: 0
         WlrLayershell.layer: WlrLayer.Top
         WlrLayershell.namespace: "duckbar-shortcuts"
 
-        Rectangle {
-            anchors.fill: parent
-            radius: 10
-            color: "#1e1e2e"
-            border.color: "#38394e"
-            border.width: 1
+        HoverHandler {
+            id: barHover
+        }
 
-            ColumnLayout {
-                anchors.fill: parent
-                anchors.margins: 6
-                spacing: 7
+        Column {
+            id: contentColumn
+            anchors {
+                top: parent.top
+                left: parent.left
+                right: parent.right
+                margins: 6
+            }
+            width: 50
+            spacing: 3
 
-                Repeater {
-                    model: shortcutConfig.adapter.shortcuts || []
-
-                    delegate: Rectangle {
-                        required property var modelData
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: 52
-                        radius: 7
-                        color: shortcutMouse.containsMouse ? "#3a89b4fa" : "transparent"
-
-                        Behavior on color {
-                            ColorAnimation { duration: 110 }
-                        }
-
-                        Column {
-                            anchors.centerIn: parent
-                            width: parent.width - 4
-                            spacing: 2
-
-                            Text {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                text: modelData.icon || "󰉋"
-                                color: shortcutMouse.containsMouse ? "#ffffff" : "#89b4fa"
-                                font.pixelSize: 20
-                            }
-
-                            Text {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                width: parent.width
-                                text: modelData.text || ""
-                                color: "#cdd6f4"
-                                font.pixelSize: 9
-                                horizontalAlignment: Text.AlignHCenter
-                                elide: Text.ElideRight
-                            }
-                        }
-
-                        MouseArea {
-                            id: shortcutMouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.openPath(modelData.path)
-                        }
-
-                        ToolTip.visible: shortcutMouse.containsMouse
-                        ToolTip.text: (modelData.text || "Open") + "\n" + (modelData.path || "")
-                        ToolTip.delay: 450
-                    }
-                }
-
-                Item { Layout.fillHeight: true }
+            Repeater {
+                model: shortcutConfig.adapter.shortcuts || []
+                delegate: shortcutEntry
             }
         }
     }
