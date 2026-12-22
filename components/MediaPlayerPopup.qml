@@ -146,7 +146,7 @@ PanelWindow {
         radius: 12
         color: "#10151e"
         border.width: 1
-        border.color: "#344b59"
+        border.color: "#00d9ff"
 
         HoverHandler {
             onHoveredChanged: {
@@ -170,7 +170,7 @@ PanelWindow {
                     width: 88
                     height: 88
                     radius: width / 2
-                    color: "#202b37"
+                    color: "#101b2b"
                     clip: true
 
                     Image {
@@ -186,7 +186,7 @@ PanelWindow {
                     Text {
                         anchors.centerIn: parent
                         text: "♫"
-                        color: "#86d9d0"
+                        color: "#00f5ff"
                         font.pixelSize: 42
                         visible: coverArt.status !== Image.Ready
                     }
@@ -204,7 +204,7 @@ PanelWindow {
                         height: 6
                         radius: 3
                         // Full-spectrum neon rainbow; louder audio pushes the hue further.
-                        color: Qt.hsva((index / 48 + level * 0.38) % 1, 0.96, 1.0, 1.0)
+                        color: Qt.hsva((index / 48 + level * 0.5) % 1, 1.0, 1.0, 1.0)
                         Behavior on color {
                             ColorAnimation { duration: 130 }
                         }
@@ -221,9 +221,9 @@ PanelWindow {
                 spacing: 7
                 RowLayout {
                     Layout.fillWidth: true
-                    Text { text: "AUDIO / LIVE"; color: "#72d6cf"; font.pixelSize: 9; font.bold: true; font.letterSpacing: 1.4 }
+                    Text { text: "AUDIO / LIVE"; color: "#00f5ff"; font.pixelSize: 9; font.bold: true; font.letterSpacing: 1.4 }
                     Item { Layout.fillWidth: true }
-                    Rectangle { width: 7; height: 7; radius: 4; color: root.playbackStatus === "Playing" ? "#75d49a" : "#596477" }
+                    Rectangle { width: 7; height: 7; radius: 4; color: root.playbackStatus === "Playing" ? "#39ff14" : "#596477" }
                     Text { text: root.playbackStatus.toUpperCase(); color: "#a6b5c5"; font.pixelSize: 9; font.bold: true }
                 }
                 Text { Layout.fillWidth: true; text: root.trackTitle; color: "#edf2f7"; font.pixelSize: 16; font.bold: true; elide: Text.ElideRight }
@@ -233,7 +233,7 @@ PanelWindow {
                     Layout.fillWidth: true
                     height: 4
                     radius: 2
-                    color: "#30394a"
+                    color: "#25354d"
                     Rectangle { width: parent.width * root.progress; height: parent.height; radius: 2; color: "#72d6cf" }
                 }
                 RowLayout {
@@ -256,8 +256,8 @@ PanelWindow {
                             width: modelData.action === "toggle" ? 36 : 28
                             height: 28
                             radius: 7
-                            color: modelData.action === "toggle" ? "#284b52" : "#252e3d"
-                            border.color: modelData.action === "toggle" ? "#72d6cf" : "#3c485b"
+                            color: modelData.action === "toggle" ? "#123d55" : "#252e3d"
+                            border.color: modelData.action === "toggle" ? "#00f5ff" : "#4d6380"
                             Text { anchors.centerIn: parent; text: modelData.glyph; color: "#d3dce8"; font.pixelSize: 16 }
                             MouseArea {
                                 anchors.fill: parent
