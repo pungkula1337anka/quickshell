@@ -20,6 +20,17 @@ Item {
     property var excludedDesktopEntries: configFile.adapter.excludedDesktopEntries
     property int popupTimeout: configFile.adapter.timeout
     property int historyLimit: configFile.adapter.historyLimit
+    // Shared popup auto-hide settings (same configuration as the media player).
+    FileView {
+        id: popupAutoHideConfig
+        path: Quickshell.env("HOME") + "/.config/quickshell/media-popup-config.json"
+        watchChanges: true
+        JsonAdapter {
+            property bool autoHide: true
+            property int hideDelaySeconds: 2
+        }
+        onLoadFailed: writeAdapter()
+    }
 
     function timeAgo(timestamp) {
         const seconds = Math.max(0, Math.floor((Date.now() - Number(timestamp)) / 1000))
@@ -276,6 +287,29 @@ Item {
         minimumWidth: configFile.adapter.historyMinWidth
         minimumHeight: configFile.adapter.historyMinHeight
         color: "transparent"
+        onVisibleChanged: {
+            if (visible && popupAutoHideConfig.adapter.autoHide)
+                historyDismissTimer.restart()
+            else
+                historyDismissTimer.stop()
+        }
+        HoverHandler {
+            id: historyWindowHover
+            onHoveredChanged: {
+                if (hovered) historyDismissTimer.stop()
+                else if (historyWindow.visible && popupAutoHideConfig.adapter.autoHide)
+                    historyDismissTimer.restart()
+            }
+        }
+        Timer {
+            id: historyDismissTimer
+            interval: Math.max(0, popupAutoHideConfig.adapter.hideDelaySeconds) * 1000
+            repeat: false
+            onTriggered: {
+                if (popupAutoHideConfig.adapter.autoHide && !historyWindowHover.hovered)
+                    historyWindow.visible = false
+            }
+        }
         onVisibleChanged: {
             if (visible) {
                 raise()
