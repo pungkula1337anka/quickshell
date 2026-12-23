@@ -276,7 +276,7 @@ Window {
                     Repeater {
                         model: [
                             { glyph: "󰋑", tint: "#ff5575", action: "favorite" },
-                            { glyph: "󰝚", tint: "#00e5ff", action: "playlist" },
+                            { glyph: "󰲸", tint: "#00e5ff", action: "playlist" },
                             { glyph: "󰆴", tint: "#ff7188", action: "remove" }
                         ]
                         delegate: Item {
