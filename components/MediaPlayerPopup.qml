@@ -215,7 +215,7 @@ Window {
 
                         Text {
                             anchors.centerIn: parent
-                            text: "󰝚"
+                            text: "󰲸"
                             color: "#00f5ff"
                             font.pixelSize: 42
                             visible: coverArt.status !== Image.Ready
