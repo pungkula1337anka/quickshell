@@ -65,20 +65,10 @@ Window {
                     root.trackArtist = "Start playback to see media"
                     root.trackAlbum = ""
                     root.artUrl = ""
-                    root.playbackStatus = "Stopped"
                     root.trackLength = 0
                     root.position = 0
                 }
             }
-        }
-    }
-
-    Process {
-        id: statusProcess
-        command: ["sh", "-lc", "player=$(playerctl -l 2>/dev/null | while IFS= read -r p; do [ \"$(playerctl -p \"$p\" status 2>/dev/null)\" = Playing ] && { printf '%s' \"$p\"; break; }; done); [ -n \"$player\" ] || player=$(playerctl -l 2>/dev/null | head -n1); [ -n \"$player\" ] && playerctl -p \"$player\" status 2>/dev/null || echo Stopped"]
-        running: true
-        stdout: StdioCollector {
-            onStreamFinished: root.playbackStatus = text.trim() || "Stopped"
         }
     }
 
@@ -114,14 +104,14 @@ Window {
         }
     }
 
-    Process { id: previousProcess; command: ["sh", "-lc", "player=$(playerctl -l 2>/dev/null | while IFS= read -r p; do [ \"$(playerctl -p \"$p\" status 2>/dev/null)\" = Playing ] && { printf \"%s\" \"$p\"; break; }; done); [ -n \"$player\" ] || player=$(playerctl -l 2>/dev/null | head -n1); [ -n \"$player\" ] && playerctl -p \"$player\" previous"]; onExited: { statusProcess.running = true; metadataProcess.running = true } }
+    Process { id: previousProcess; command: ["sh", "-lc", "player=$(playerctl -l 2>/dev/null | while IFS= read -r p; do [ \"$(playerctl -p \"$p\" status 2>/dev/null)\" = Playing ] && { printf \"%s\" \"$p\"; break; }; done); [ -n \"$player\" ] || player=$(playerctl -l 2>/dev/null | head -n1); [ -n \"$player\" ] && playerctl -p \"$player\" previous"]; onExited: { metadataProcess.running = true } }
     Process {
         id: toggleProcess
         command: ["sh", "-lc",
             "player=$(playerctl -l 2>/dev/null | while IFS= read -r p; do [ \"$(playerctl -p \"$p\" status 2>/dev/null)\" = Playing ] && { printf '%s' \"$p\"; break; }; done); [ -n \"$player\" ] || player=$(playerctl -l 2>/dev/null | head -n1); if [ -n \"$player\" ]; then playerctl -p \"$player\" play-pause; else playlist=$(jq -r '.defaultPlaylist // \"/Pool/playlist.m3u\"' \"$HOME/.config/quickshell/media-config.json\" 2>/dev/null); [ -n \"$playlist\" ] || playlist=/Pool/playlist.m3u; mpv --playlist=\"$playlist\"; fi"]
-        onExited: { statusProcess.running = true; metadataProcess.running = true }
+        onExited: { metadataProcess.running = true }
     }
-    Process { id: nextProcess; command: ["sh", "-lc", "player=$(playerctl -l 2>/dev/null | while IFS= read -r p; do [ \"$(playerctl -p \"$p\" status 2>/dev/null)\" = Playing ] && { printf \"%s\" \"$p\"; break; }; done); [ -n \"$player\" ] || player=$(playerctl -l 2>/dev/null | head -n1); [ -n \"$player\" ] && playerctl -p \"$player\" next"]; onExited: { statusProcess.running = true; metadataProcess.running = true } }
+    Process { id: nextProcess; command: ["sh", "-lc", "player=$(playerctl -l 2>/dev/null | while IFS= read -r p; do [ \"$(playerctl -p \"$p\" status 2>/dev/null)\" = Playing ] && { printf \"%s\" \"$p\"; break; }; done); [ -n \"$player\" ] || player=$(playerctl -l 2>/dev/null | head -n1); [ -n \"$player\" ] && playerctl -p \"$player\" next"]; onExited: { metadataProcess.running = true } }
 
     Timer {
         interval: 1000
@@ -129,7 +119,6 @@ Window {
         running: root.visible
         onTriggered: {
             positionProcess.running = true
-            statusProcess.running = true
         }
     }
     Timer {
