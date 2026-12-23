@@ -88,16 +88,32 @@ ShellRoot {
     property bool shortcutsVisible: false
     property bool mediaControlsHovered: false
     property bool mediaPopupVisible: false
-    readonly property var activeMediaPlayer: {
+    property string mediaPlaybackStatus: "Stopped"
+
+    function updateMediaPlaybackStatus() {
         const players = Mpris.players.values
-        return players.find(player => player.playbackState === MprisPlaybackState.Playing)
-            ?? players[0] ?? null
+        if (players.some(player => player.playbackState === MprisPlaybackState.Playing))
+            mediaPlaybackStatus = "Playing"
+        else if (players.some(player => player.playbackState === MprisPlaybackState.Paused))
+            mediaPlaybackStatus = "Paused"
+        else
+            mediaPlaybackStatus = "Stopped"
     }
-    readonly property string mediaPlaybackStatus: {
-        if (activeMediaPlayer === null) return "Stopped"
-        if (activeMediaPlayer.playbackState === MprisPlaybackState.Playing) return "Playing"
-        if (activeMediaPlayer.playbackState === MprisPlaybackState.Paused) return "Paused"
-        return "Stopped"
+
+    // Re-evaluate whenever any MPRIS player changes state or connects/disconnects.
+    Instantiator {
+        model: Mpris.players
+        delegate: QtObject {
+            required property var modelData
+            Connections {
+                target: modelData
+                function onPlaybackStateChanged() {
+                    shell.updateMediaPlaybackStatus()
+                }
+            }
+        }
+        onObjectAdded: shell.updateMediaPlaybackStatus()
+        onObjectRemoved: shell.updateMediaPlaybackStatus()
     }
     property string searchQuery: ""
     property string selectedSearchPath: ""
