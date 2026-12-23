@@ -29,7 +29,7 @@ Window {
     title: "Qwackify"
     flags: Qt.Window | Qt.FramelessWindowHint
     x: Math.max(0, (Screen.width - width) / 2)
-    y: 40
+    y: 40 - (root.playlistExpanded ? 125 : 0)
     width: 400
     height: 450 + (root.videoPlaying ? 214 : 0) + (root.playlistExpanded ? 250 : 0)
     Behavior on height { NumberAnimation { duration: 380; easing.type: Easing.OutCubic } }
@@ -150,7 +150,7 @@ Window {
         Rectangle {
         id: playerCard
         Layout.preferredWidth: 380
-        property real cardHeight: root.videoPlaying ? 644 : 430
+        property real cardHeight: 430 + (root.videoPlaying ? 214 : 0) + (root.playlistExpanded ? 250 : 0)
         Layout.preferredHeight: cardHeight
         Layout.alignment: Qt.AlignVCenter
         width: 380
@@ -175,195 +175,227 @@ Window {
             anchors.fill: parent
             spacing: 0
 
-            ColumnLayout {
-                Layout.preferredWidth: 380
-                Layout.fillHeight: true
-                Layout.margins: 12
-                spacing: 3
+            Item {
+                anchors.fill: parent
+                anchors.margins: 12
+                clip: true
 
-                Text {
-                    Layout.fillWidth: true
-                    text: root.trackTitle
-                    color: "#edf2f7"
-                    font.pixelSize: 18
-                    font.bold: true
-                    horizontalAlignment: Text.AlignHCenter
-                    elide: Text.ElideRight
-                }
+                ColumnLayout {
+                    id: upperMediaSection
+                    anchors.top: parent.top
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: parent.width
+                    spacing: 3
+                    transform: Translate {
+                        y: root.playlistExpanded ? -125 : 0
+                        Behavior on y { NumberAnimation { duration: 380; easing.type: Easing.OutCubic } }
+                    }
 
-                RowLayout {
-                    Layout.fillWidth: true
-                    Item { Layout.fillWidth: true }
-                    Rectangle { width: 7; height: 7; radius: 4; color: root.playbackStatus === "Playing" ? "#39ff14" : "#596477" }
-                    Text { text: root.playbackStatus.toUpperCase(); color: "#a6b5c5"; font.pixelSize: 9; font.bold: true }
-                }
-
-                Item {
-                    Layout.alignment: Qt.AlignHCenter
-                    Layout.preferredWidth: 240
-                    Layout.preferredHeight: 240
-
-                    Rectangle {
-                        id: circularCover
-                        anchors.centerIn: parent
-                        width: 88
-                        height: 88
-                        radius: width / 2
-                        color: "#101b2b"
-                        clip: true
-
-                        Image {
-                            id: coverArt
-                            anchors.fill: parent
-                            source: root.artUrl
-                            fillMode: Image.PreserveAspectCrop
-                            asynchronous: true
-                            cache: true
-                            visible: status === Image.Ready
+                    Text {
+                        Layout.fillWidth: true
+                        text: root.trackTitle
+                        color: "#edf2f7"
+                        font.pixelSize: 18
+                        font.bold: true
+                        horizontalAlignment: Text.AlignHCenter
+                        elide: Text.ElideRight
+                    }
+    
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Item { Layout.fillWidth: true }
+                        Rectangle { width: 7; height: 7; radius: 4; color: root.playbackStatus === "Playing" ? "#39ff14" : "#596477" }
+                        Text { text: root.playbackStatus.toUpperCase(); color: "#a6b5c5"; font.pixelSize: 9; font.bold: true }
+                    }
+    
+                    Item {
+                        Layout.alignment: Qt.AlignHCenter
+                        Layout.preferredWidth: 240
+                        Layout.preferredHeight: 240
+    
+                        Rectangle {
+                            id: circularCover
+                            anchors.centerIn: parent
+                            width: 88
+                            height: 88
+                            radius: width / 2
+                            color: "#101b2b"
+                            clip: true
+    
+                            Image {
+                                id: coverArt
+                                anchors.fill: parent
+                                source: root.artUrl
+                                fillMode: Image.PreserveAspectCrop
+                                asynchronous: true
+                                cache: true
+                                visible: status === Image.Ready
+                            }
+    
+                            Text {
+                                anchors.centerIn: parent
+                                text: "♫"
+                                color: "#00f5ff"
+                                font.pixelSize: 42
+                                visible: coverArt.status !== Image.Ready
+                            }
                         }
-
+    
+                        // Keep the 48-bar circular spectrum geometry and live CAVA levels intact.
+                        Repeater {
+                            model: 48
+                            delegate: Rectangle {
+                                required property int index
+                                property real angle: (index / 48) * Math.PI * 2 - Math.PI / 2
+                                property real level: root.spectrumLevels[index % 4] / 100
+                                property real barLength: 6 + 68 * Math.pow(level, 1.35)
+                                width: barLength
+                                height: 6
+                                radius: 3
+                                color: Qt.hsva((index / 48 + level * 0.5) % 1, 1.0, 1.0, 1.0)
+                                Behavior on color { ColorAnimation { duration: 130 } }
+                                x: 120 + Math.cos(angle) * (44 + barLength / 2) - width / 2
+                                y: 120 + Math.sin(angle) * (44 + barLength / 2) - height / 2
+                                rotation: angle * 180 / Math.PI
+                                transformOrigin: Item.Center
+                            }
+                        }
+                    }
+    
+                    Text {
+                        Layout.fillWidth: true
+                        text: root.trackArtist + (root.trackAlbum.length ? "  ·  " + root.trackAlbum : "")
+                        color: "#91a0b3"
+                        font.pixelSize: 10
+                        horizontalAlignment: Text.AlignHCenter
+                        elide: Text.ElideRight
+                    }
+    
+                    Rectangle {
+                        Layout.fillWidth: true
+                        property real panelHeight: root.videoPlaying ? 214 : 0
+                        Layout.preferredHeight: panelHeight
+                        radius: 8
+                        color: "#05070b"
+                        clip: true
+                        opacity: root.videoPlaying ? 1 : 0
+                        Behavior on panelHeight {
+                            NumberAnimation { duration: 360; easing.type: Easing.OutCubic }
+                        }
+                        Behavior on opacity { NumberAnimation { duration: 180 } }
                         Text {
                             anchors.centerIn: parent
-                            text: "♫"
-                            color: "#00f5ff"
-                            font.pixelSize: 42
-                            visible: coverArt.status !== Image.Ready
-                        }
-                    }
-
-                    // Keep the 48-bar circular spectrum geometry and live CAVA levels intact.
-                    Repeater {
-                        model: 48
-                        delegate: Rectangle {
-                            required property int index
-                            property real angle: (index / 48) * Math.PI * 2 - Math.PI / 2
-                            property real level: root.spectrumLevels[index % 4] / 100
-                            property real barLength: 6 + 68 * Math.pow(level, 1.35)
-                            width: barLength
-                            height: 6
-                            radius: 3
-                            color: Qt.hsva((index / 48 + level * 0.5) % 1, 1.0, 1.0, 1.0)
-                            Behavior on color { ColorAnimation { duration: 130 } }
-                            x: 120 + Math.cos(angle) * (44 + barLength / 2) - width / 2
-                            y: 120 + Math.sin(angle) * (44 + barLength / 2) - height / 2
-                            rotation: angle * 180 / Math.PI
-                            transformOrigin: Item.Center
+                            text: "VIDEO OUTPUT · MPV"
+                            color: "#667386"
+                            font.pixelSize: 9
+                            font.letterSpacing: 1.4
                         }
                     }
                 }
 
-                Text {
-                    Layout.fillWidth: true
-                    text: root.trackArtist + (root.trackAlbum.length ? "  ·  " + root.trackAlbum : "")
-                    color: "#91a0b3"
-                    font.pixelSize: 10
-                    horizontalAlignment: Text.AlignHCenter
-                    elide: Text.ElideRight
-                }
-
-                Rectangle {
-                    Layout.fillWidth: true
-                    property real panelHeight: root.videoPlaying ? 214 : 0
-                    Layout.preferredHeight: panelHeight
-                    radius: 8
-                    color: "#05070b"
-                    clip: true
-                    opacity: root.videoPlaying ? 1 : 0
-                    Behavior on panelHeight {
-                        NumberAnimation { duration: 360; easing.type: Easing.OutCubic }
+                ColumnLayout {
+                    id: lowerControlsSection
+                    anchors.bottom: parent.bottom
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: parent.width
+                    spacing: 3
+                    transform: Translate {
+                        y: root.playlistExpanded ? 125 : 0
+                        Behavior on y { NumberAnimation { duration: 380; easing.type: Easing.OutCubic } }
                     }
-                    Behavior on opacity { NumberAnimation { duration: 180 } }
-                    Text {
-                        anchors.centerIn: parent
-                        text: "VIDEO OUTPUT · MPV"
-                        color: "#667386"
-                        font.pixelSize: 9
-                        font.letterSpacing: 1.4
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        height: 4
+                        radius: 2
+                        color: "#25354d"
+                        Rectangle { width: parent.width * root.progress; height: parent.height; radius: 2; color: "#72d6cf" }
                     }
-                }
-
-                Rectangle {
-                    Layout.fillWidth: true
-                    height: 4
-                    radius: 2
-                    color: "#25354d"
-                    Rectangle { width: parent.width * root.progress; height: parent.height; radius: 2; color: "#72d6cf" }
-                }
-
-                RowLayout {
-                    Layout.fillWidth: true
-                    Text { text: root.formatTime(root.position); color: "#7f8da1"; font.pixelSize: 9; font.family: "monospace" }
-                    Item { Layout.fillWidth: true }
-                    Text { text: root.trackLength > 0 ? root.formatTime(root.trackLength) : "--:--"; color: "#7f8da1"; font.pixelSize: 9; font.family: "monospace" }
-                }
-
-                // Two matched three-column rows keep each utility icon centered over its transport control.
-                RowLayout {
-                    Layout.fillWidth: true
-                    Layout.leftMargin: 42
-                    Layout.rightMargin: 42
-                    spacing: 8
-                    Repeater {
-                        model: [
-                            { glyph: "󰋑", tint: "#ff5575", action: "favorite" },
-                            { glyph: "󰲸", tint: "#00e5ff", action: "playlist" },
-                            { glyph: "󰆴", tint: "#ff7188", action: "remove" }
-                        ]
-                        delegate: Item {
-                            required property var modelData
-                            Layout.fillWidth: true
-                            height: 42
-                            Text {
-                                anchors.centerIn: parent
-                                text: modelData.glyph
-                                color: modelData.tint
-                                font.pixelSize: 44
+    
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text { text: root.formatTime(root.position); color: "#7f8da1"; font.pixelSize: 9; font.family: "monospace" }
+                        Item { Layout.fillWidth: true }
+                        Text { text: root.trackLength > 0 ? root.formatTime(root.trackLength) : "--:--"; color: "#7f8da1"; font.pixelSize: 9; font.family: "monospace" }
+                    }
+    
+                    // Two matched three-column rows keep each utility icon centered over its transport control.
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Layout.leftMargin: 42
+                        Layout.rightMargin: 42
+                        spacing: 8
+                        Repeater {
+                            model: [
+                                { glyph: "󰋑", tint: "#ff5575", action: "favorite" },
+                                { glyph: "󰲸", tint: "#00e5ff", action: "playlist" },
+                                { glyph: "󰆴", tint: "#ff7188", action: "remove" }
+                            ]
+                            delegate: Item {
+                                required property var modelData
+                                Layout.fillWidth: true
+                                height: 42
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: modelData.glyph
+                                    color: modelData.tint
+                                    font.pixelSize: 44
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        if (modelData.action === "playlist")
+                                            root.playlistExpanded = !root.playlistExpanded
+                                    }
+                                }
                             }
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    if (modelData.action === "playlist")
-                                        root.playlistExpanded = !root.playlistExpanded
+                        }
+                    }
+    
+                    RowLayout {
+                        Layout.alignment: Qt.AlignHCenter
+                        Layout.fillWidth: true
+                        Layout.leftMargin: 42
+                        Layout.rightMargin: 42
+                        spacing: 8
+                        Repeater {
+                            model: [
+                                { glyph: "󰒮", action: "previous" },
+                                { glyph: root.playbackStatus === "Playing" ? "󰏤" : "󰐊", action: "toggle" },
+                                { glyph: "󰒭", action: "next" }
+                            ]
+                            delegate: Item {
+                                required property var modelData
+                                Layout.fillWidth: true
+                                height: 46
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: modelData.glyph
+                                    color: modelData.action === "toggle" ? "#00e5ff" : "#edf5ff"
+                                    font.pixelSize: modelData.action === "toggle" ? 48 : 44
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        if (modelData.action === "previous") previousProcess.running = true
+                                        else if (modelData.action === "next") nextProcess.running = true
+                                        else toggleProcess.running = true
+                                    }
                                 }
                             }
                         }
                     }
                 }
 
-                RowLayout {
-                    Layout.alignment: Qt.AlignHCenter
-                    Layout.fillWidth: true
-                    Layout.leftMargin: 42
-                    Layout.rightMargin: 42
-                    spacing: 8
-                    Repeater {
-                        model: [
-                            { glyph: "󰒮", action: "previous" },
-                            { glyph: root.playbackStatus === "Playing" ? "󰏤" : "󰐊", action: "toggle" },
-                            { glyph: "󰒭", action: "next" }
-                        ]
-                        delegate: Item {
-                            required property var modelData
-                            Layout.fillWidth: true
-                            height: 46
-                            Text {
-                                anchors.centerIn: parent
-                                text: modelData.glyph
-                                color: modelData.action === "toggle" ? "#00e5ff" : "#edf5ff"
-                                font.pixelSize: modelData.action === "toggle" ? 48 : 44
-                            }
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    if (modelData.action === "previous") previousProcess.running = true
-                                    else if (modelData.action === "next") nextProcess.running = true
-                                    else toggleProcess.running = true
-                                }
-                            }
-                        }
-                    }
+                PlaylistWindow {
+                    id: playlistPanel
+                    width: parent.width
+                    height: panelHeight
+                    anchors.centerIn: parent
+                    expanded: root.playlistExpanded
+                    onCloseRequested: root.playlistExpanded = false
                 }
             }
         }
