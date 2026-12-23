@@ -9,18 +9,17 @@ Item {
     id: root
 
     property bool expanded: false
-    property real panelWidth: expanded ? 240 : 0
+    property real panelHeight: expanded ? 250 : 0
     property var entries: []
     signal closeRequested()
 
-    Layout.preferredWidth: panelWidth
-    Layout.preferredHeight: 430
-    Layout.fillHeight: true
+    Layout.preferredWidth: 380
+    Layout.preferredHeight: panelHeight
     opacity: expanded ? 1 : 0
-    visible: expanded || opacity > 0.01
+    visible: expanded || panelHeight > 0.1
     clip: true
 
-    Behavior on panelWidth {
+    Behavior on panelHeight {
         NumberAnimation { duration: 380; easing.type: Easing.OutCubic }
     }
     Behavior on opacity {
