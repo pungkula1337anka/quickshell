@@ -150,7 +150,7 @@ Window {
             id: videoPanel
             property real panelWidth: root.videoExpanded ? 440 : 0
             Layout.preferredWidth: panelWidth
-            Layout.preferredHeight: 430
+            Layout.preferredHeight: 248
             Layout.alignment: Qt.AlignVCenter
             radius: 12
             color: "#080d16"
