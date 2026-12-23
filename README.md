@@ -17,7 +17,7 @@ The panel expects these commands to be available in `PATH`:
 - `brightnessctl`, `hyprsunset`
 - `curl` (weather lookup through wttr.in)
 - `gnome-calendar`, `zenity` (calendar and ICS file picker)
-- `mpv` (notification sound playback and default playlist), `playerctl`, `cava`, `wlogout`
+- `mpv` (notification sound playback and default playlist), `playerctl`, `socat` (MPV IPC video-track detection), `cava`, `wlogout`
 - Existing optional DuckBar commands: `yo`, `duckPUCK`, `zigduck-cli`, `zigduck-qt`, `jq`
 
 Some indicators are optional, if a command is absent, its status may show as unavailable.
@@ -44,7 +44,10 @@ that is currently playing. Both VLC and MPV are supported when their MPRIS
 interfaces are available:
 
 - **MPV:** install/enable the `mpv-mpris` script/plugin, then restart MPV.
-  MPV does not expose MPRIS by itself. The plugin is commonly packaged as
+  MPV does not expose MPRIS by itself. MPV launched from Qwackify also opens
+  `/tmp/qwackify-mpv.sock` for IPC; the popup reads MPV's selected video track
+  from that socket and expands the video section only while a video track is
+  active. Install `socat` for this detection to work. The plugin is commonly packaged as
   `mpv-mpris`; otherwise install it using its upstream instructions.
 - **VLC:** enable the D-Bus control interface in VLC's preferences (Show
   settings: All → Interface → Control interfaces → D-Bus), then restart VLC.
