@@ -18,6 +18,8 @@ Window {
     property string playbackStatus: "Stopped"
     property int trackLength: 0
     property real position: 0
+    property bool videoExpanded: false
+    property bool playlistExpanded: false
     readonly property real progress: trackLength > 0
         ? Math.max(0, Math.min(1, position / trackLength)) : 0
 
@@ -28,8 +30,9 @@ Window {
     flags: Qt.Window | Qt.FramelessWindowHint
     x: Math.max(0, (Screen.width - width) / 2)
     y: 40
-    width: 400
+    width: 400 + (root.videoExpanded ? 460 : 0) + (root.playlistExpanded ? 260 : 0)
     height: 450
+    Behavior on width { NumberAnimation { duration: 380; easing.type: Easing.OutCubic } }
     color: "transparent"
     onVisibleChanged: {
         if (visible) {
@@ -139,14 +142,63 @@ Window {
         onTriggered: metadataProcess.running = true
     }
 
-    PlaylistWindow {
-        id: playlistWindow
-    }
+    RowLayout {
+        anchors.centerIn: parent
+        spacing: 10
 
-    Rectangle {
+        Rectangle {
+            id: videoPanel
+            Layout.preferredWidth: root.videoExpanded ? 440 : 0
+            Layout.preferredHeight: 430
+            Layout.alignment: Qt.AlignVCenter
+            radius: 12
+            color: "#080d16"
+            border.width: root.videoExpanded ? 1 : 0
+            border.color: "#00d9ff"
+            clip: true
+            opacity: root.videoExpanded ? 1 : 0
+            Behavior on Layout.preferredWidth { NumberAnimation { duration: 380; easing.type: Easing.OutCubic } }
+            Behavior on opacity { NumberAnimation { duration: 220 } }
+
+            Image {
+                anchors.fill: parent
+                source: root.artUrl
+                fillMode: Image.PreserveAspectFit
+                asynchronous: true
+                opacity: 0.78
+            }
+            Rectangle { anchors.fill: parent; color: "#66000000" }
+            Column {
+                anchors.centerIn: parent
+                spacing: 8
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "󰕧"
+                    color: "#00e5ff"
+                    font.pixelSize: 54
+                }
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: root.trackTitle
+                    color: "#edf2f7"
+                    font.pixelSize: 16
+                    font.bold: true
+                }
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "VIDEO VIEW"
+                    color: "#91a0b3"
+                    font.pixelSize: 10
+                    font.letterSpacing: 2
+                }
+            }
+        }
+
+        Rectangle {
         id: playerCard
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.top: parent.top
+        Layout.preferredWidth: 380
+        Layout.preferredHeight: 430
+        Layout.alignment: Qt.AlignVCenter
         width: 380
         height: 430
         radius: 12
@@ -276,7 +328,8 @@ Window {
                     Repeater {
                         model: [
                             { glyph: "󰋑", tint: "#ff5575", action: "favorite" },
-                            { glyph: "󰝚", tint: "#00e5ff", action: "playlist" },
+                            { glyph: "󰕧", tint: "#00e5ff", action: "video" },
+                            { glyph: "󰲸", tint: "#00e5ff", action: "playlist" },
                             { glyph: "󰆴", tint: "#ff7188", action: "remove" }
                         ]
                         delegate: Item {
@@ -293,13 +346,10 @@ Window {
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: {
-                                    if (modelData.action === "playlist") {
-                                        playlistWindow.visible = !playlistWindow.visible
-                                        if (playlistWindow.visible) {
-                                            playlistWindow.raise()
-                                            playlistWindow.requestActivate()
-                                        }
-                                    }
+                                    if (modelData.action === "video")
+                                        root.videoExpanded = !root.videoExpanded
+                                    else if (modelData.action === "playlist")
+                                        root.playlistExpanded = !root.playlistExpanded
                                 }
                             }
                         }
@@ -341,6 +391,13 @@ Window {
                     }
                 }
             }
+        }
+        }
+
+        PlaylistWindow {
+            id: playlistPanel
+            expanded: root.playlistExpanded
+            onCloseRequested: root.playlistExpanded = false
         }
     }
 }
