@@ -1,32 +1,35 @@
-// Standalone playlist window for the media player.
+// Inline playlist panel used by the expandable Qwackify media popup.
 import QtQuick
-import QtQuick.Window
 import QtQuick.Layouts
 import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
 
-Window {
+Item {
     id: root
+
+    property bool expanded: false
+    property real panelWidth: expanded ? 240 : 0
     property var entries: []
+    signal closeRequested()
 
-    visible: false
-    title: "Qwackify Playlist"
-    flags: Qt.Window | Qt.FramelessWindowHint
-    width: 260
-    height: 430
-    minimumWidth: 220
-    minimumHeight: 280
-    x: Math.max(0, Math.min(Screen.width - width, (Screen.width - width) / 2 + 205))
-    y: 55
-    color: "transparent"
+    Layout.preferredWidth: panelWidth
+    Layout.preferredHeight: 430
+    Layout.fillHeight: true
+    opacity: expanded ? 1 : 0
+    visible: expanded || opacity > 0.01
+    clip: true
 
-    onVisibleChanged: {
-        if (visible) {
+    Behavior on panelWidth {
+        NumberAnimation { duration: 380; easing.type: Easing.OutCubic }
+    }
+    Behavior on opacity {
+        NumberAnimation { duration: 220 }
+    }
+
+    onExpandedChanged: {
+        if (expanded)
             refresh()
-            raise()
-            requestActivate()
-        }
     }
 
     function refresh() {
@@ -48,7 +51,12 @@ Window {
 
             RowLayout {
                 Layout.fillWidth: true
-                Text { text: "PLAYLIST"; color: "#00f5ff"; font.pixelSize: 11; font.bold: true }
+                Text {
+                    text: "PLAYLIST"
+                    color: "#00f5ff"
+                    font.pixelSize: 11
+                    font.bold: true
+                }
                 Item { Layout.fillWidth: true }
                 Text {
                     text: "×"
@@ -58,7 +66,7 @@ Window {
                         anchors.fill: parent
                         anchors.margins: -6
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: root.visible = false
+                        onClicked: root.closeRequested()
                     }
                 }
             }
@@ -96,7 +104,7 @@ Window {
         id: playlistProcess
         command: ["sh", "-lc", "playlist=$(jq -r '.defaultPlaylist // \"/Pool/playlist.m3u\"' \"$HOME/.config/quickshell/media-config.json\" 2>/dev/null); [ -n \"$playlist\" ] || playlist=/Pool/playlist.m3u; [ -r \"$playlist\" ] && grep -v '^#' \"$playlist\" | sed '/^[[:space:]]*$/d' || true"]
         stdout: StdioCollector {
-            onStreamFinished: root.entries = text.trim().length ? text.trim().split("\n") : []
+            onStreamFinished: root.entries = text.trim().length ? text.trim().split("\\n") : []
         }
     }
 }
