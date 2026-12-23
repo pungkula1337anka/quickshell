@@ -30,7 +30,7 @@ Window {
     flags: Qt.Window | Qt.FramelessWindowHint
     x: Math.max(0, (Screen.width - width) / 2)
     y: 40
-    width: 400 + (root.videoExpanded ? 460 : 0) + (root.playlistExpanded ? 260 : 0)
+    width: 400 + (root.videoExpanded ? 450 : 0) + (root.playlistExpanded ? 250 : 0)
     height: 450
     Behavior on width { NumberAnimation { duration: 380; easing.type: Easing.OutCubic } }
     color: "transparent"
@@ -148,7 +148,8 @@ Window {
 
         Rectangle {
             id: videoPanel
-            Layout.preferredWidth: root.videoExpanded ? 440 : 0
+            property real panelWidth: root.videoExpanded ? 440 : 0
+            Layout.preferredWidth: panelWidth
             Layout.preferredHeight: 430
             Layout.alignment: Qt.AlignVCenter
             radius: 12
@@ -157,7 +158,7 @@ Window {
             border.color: "#00d9ff"
             clip: true
             opacity: root.videoExpanded ? 1 : 0
-            Behavior on Layout.preferredWidth { NumberAnimation { duration: 380; easing.type: Easing.OutCubic } }
+            Behavior on panelWidth { NumberAnimation { duration: 380; easing.type: Easing.OutCubic } }
             Behavior on opacity { NumberAnimation { duration: 220 } }
 
             Image {
