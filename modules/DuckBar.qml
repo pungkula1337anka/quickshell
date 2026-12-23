@@ -103,13 +103,10 @@ ShellRoot {
     // Re-evaluate whenever any MPRIS player changes state or connects/disconnects.
     Instantiator {
         model: Mpris.players
-        delegate: QtObject {
-            required property var modelData
-            Connections {
-                target: modelData
-                function onPlaybackStateChanged() {
-                    shell.updateMediaPlaybackStatus()
-                }
+        delegate: Connections {
+            target: modelData
+            function onPlaybackStateChanged() {
+                shell.updateMediaPlaybackStatus()
             }
         }
         onObjectAdded: shell.updateMediaPlaybackStatus()
