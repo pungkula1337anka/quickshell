@@ -29,10 +29,10 @@ Window {
     title: "Qwackify"
     flags: Qt.Window | Qt.FramelessWindowHint
     x: Math.max(0, (Screen.width - width) / 2)
-    y: 40 - (root.playlistExpanded ? 125 : 0)
+    y: 40 - (root.playlistExpanded ? 71 : 0)
     Behavior on y { NumberAnimation { duration: 380; easing.type: Easing.OutCubic } }
     width: 400
-    height: 450 + (root.videoPlaying ? 214 : 0) + (root.playlistExpanded ? 250 : 0)
+    height: 450 + (root.videoPlaying ? 214 : 0) + (root.playlistExpanded ? 142 : 0)
     Behavior on height { NumberAnimation { duration: 380; easing.type: Easing.OutCubic } }
     // Keep the popup surface opaque so the compositor cannot blur the desktop through it.
     color: "#10151e"
@@ -151,7 +151,7 @@ Window {
         Rectangle {
         id: playerCard
         Layout.preferredWidth: 380
-        property real cardHeight: 430 + (root.videoPlaying ? 214 : 0) + (root.playlistExpanded ? 250 : 0)
+        property real cardHeight: 430 + (root.videoPlaying ? 214 : 0) + (root.playlistExpanded ? 142 : 0)
         Layout.preferredHeight: cardHeight
         Layout.alignment: Qt.AlignVCenter
         width: 380
@@ -345,6 +345,13 @@ Window {
                         }
                     }
     
+                    PlaylistWindow {
+                        id: playlistPanel
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: panelHeight
+                        expanded: root.playlistExpanded
+                    }
+
                     RowLayout {
                         Layout.alignment: Qt.AlignHCenter
                         Layout.fillWidth: true
@@ -381,14 +388,6 @@ Window {
                     }
                 }
 
-                PlaylistWindow {
-                    id: playlistPanel
-                    width: parent.width
-                    height: panelHeight
-                    anchors.centerIn: parent
-                    expanded: root.playlistExpanded
-                    onCloseRequested: root.playlistExpanded = false
-                }
             }
         }
         }
