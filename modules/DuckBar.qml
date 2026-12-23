@@ -151,7 +151,7 @@ ShellRoot {
         id: mediaStatusProcess
         command: ["sh", "-lc", "player=$(playerctl -l 2>/dev/null | while IFS= read -r p; do [ \"$(playerctl -p \"$p\" status 2>/dev/null)\" = Playing ] && { printf \"%s\" \"$p\"; break; }; done); [ -n \"$player\" ] || player=$(playerctl -l 2>/dev/null | head -n1); [ -n \"$player\" ] && playerctl -p \"$player\" status 2>/dev/null || echo Stopped"]
         running: true
-        stdout: StdioCollector { onStreamFinished: shell.mediaPlaybackStatus = text.trim() || "Stopped" }
+        stdout: StdioCollector { onStreamFinished: { const status = text.trim().toLowerCase(); shell.mediaPlaybackStatus = status === "playing" ? "Playing" : status === "paused" ? "Paused" : "Stopped" } }
     }
 
     // ---- Click actions ---------------------------------------------------
@@ -162,6 +162,7 @@ ShellRoot {
 
     MediaPlayerPopup {
         id: mediaPlayerPopup
+        playbackStatus: shell.mediaPlaybackStatus
         visible: shell.mediaPopupVisible
         onHoverChanged: isHovered => {
             if (isHovered) mediaPopupDismissTimer.stop()
