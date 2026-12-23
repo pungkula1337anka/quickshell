@@ -296,7 +296,6 @@ Window {
                                     if (modelData.action === "playlist") {
                                         playlistWindow.visible = !playlistWindow.visible
                                         if (playlistWindow.visible) {
-                                            playlistWindow.refresh()
                                             playlistWindow.raise()
                                             playlistWindow.requestActivate()
                                         }
@@ -342,7 +341,7 @@ Window {
                     }
                 }
             }
-
-
+            }
+        }
     }
 }
