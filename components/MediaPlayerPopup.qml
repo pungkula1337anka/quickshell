@@ -187,11 +187,6 @@ Window {
                     anchors.horizontalCenter: parent.horizontalCenter
                     width: parent.width
                     spacing: 3
-                    transform: Translate {
-                        y: root.playlistExpanded ? -125 : 0
-                        Behavior on y { NumberAnimation { duration: 380; easing.type: Easing.OutCubic } }
-                    }
-
                     Text {
                         Layout.fillWidth: true
                         text: root.trackTitle
