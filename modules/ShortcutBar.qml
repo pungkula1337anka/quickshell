@@ -9,6 +9,7 @@ import Quickshell.Io
 Item {
     id: root
 
+    property bool shown: false
     property string selectedPath: ""
     property string selectedCommand: "xdg-open"
 
@@ -140,6 +141,7 @@ Item {
 
     PanelWindow {
         id: panel
+        visible: root.shown
         anchors {
             left: true
             top: true

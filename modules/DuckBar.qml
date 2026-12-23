@@ -51,7 +51,10 @@ ShellRoot {
         }
     }
 
-    ShortcutBar { id: shortcutBar }
+    ShortcutBar {
+        id: shortcutBar
+        shown: shell.shortcutsVisible
+    }
 
     NotificationCenter { id: notificationCenter }
 
@@ -81,6 +84,7 @@ ShellRoot {
     property string zigduckLabel: "🦆"
     property string timeLabel: "--:--"
     property bool dateMode: false
+    property bool shortcutsVisible: false
     property bool mediaControlsHovered: false
     property bool mediaPopupVisible: false
     property string mediaPlaybackStatus: "Stopped"
@@ -257,9 +261,40 @@ ShellRoot {
             anchors.rightMargin: 7
             spacing: 5
 
-            // LEFT: workspaces and launchers
+            // LEFT: shortcuts toggle, workspaces and launchers
             RowLayout {
                 spacing: 3
+
+                Rectangle {
+                    width: 30
+                    height: 26
+                    radius: 4
+                    color: shortcutsMouse.containsMouse
+                           ? "#3a89b4fa"
+                           : (shell.shortcutsVisible ? "#354b89fa" : "transparent")
+                    scale: shortcutsMouse.containsMouse ? 1.08 : 1.0
+                    Behavior on color { ColorAnimation { duration: 110 } }
+                    Behavior on scale { NumberAnimation { duration: 110 } }
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "󰌌"
+                        color: shell.shortcutsVisible ? shell.blue
+                              : (shortcutsMouse.containsMouse ? "#ffffff" : shell.fg)
+                        font.pixelSize: 17
+                        Behavior on color { ColorAnimation { duration: 110 } }
+                    }
+
+                    MouseArea {
+                        id: shortcutsMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: shell.shortcutsVisible = !shell.shortcutsVisible
+                    }
+                }
+
+                Text { text: "│"; color: shell.muted; leftPadding: 2; rightPadding: 2 }
 
                 Repeater {
                     model: Hyprland.workspaces
