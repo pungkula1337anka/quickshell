@@ -30,6 +30,7 @@ Window {
     flags: Qt.Window | Qt.FramelessWindowHint
     x: Math.max(0, (Screen.width - width) / 2)
     y: 40 - (root.playlistExpanded ? 125 : 0)
+    Behavior on y { NumberAnimation { duration: 380; easing.type: Easing.OutCubic } }
     width: 400
     height: 450 + (root.videoPlaying ? 214 : 0) + (root.playlistExpanded ? 250 : 0)
     Behavior on height { NumberAnimation { duration: 380; easing.type: Easing.OutCubic } }
@@ -299,10 +300,6 @@ Window {
                     anchors.horizontalCenter: parent.horizontalCenter
                     width: parent.width
                     spacing: 3
-                    transform: Translate {
-                        y: root.playlistExpanded ? 125 : 0
-                        Behavior on y { NumberAnimation { duration: 380; easing.type: Easing.OutCubic } }
-                    }
 
                     Rectangle {
                         Layout.fillWidth: true
