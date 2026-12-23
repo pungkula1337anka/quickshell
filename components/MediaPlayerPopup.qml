@@ -33,7 +33,8 @@ Window {
     width: 400
     height: 450 + (root.videoPlaying ? 214 : 0) + (root.playlistExpanded ? 250 : 0)
     Behavior on height { NumberAnimation { duration: 380; easing.type: Easing.OutCubic } }
-    color: "transparent"
+    // Keep the popup surface opaque so the compositor cannot blur the desktop through it.
+    color: "#10151e"
     onVisibleChanged: {
         if (visible) {
             raise()
