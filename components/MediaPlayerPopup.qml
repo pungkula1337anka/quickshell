@@ -31,7 +31,7 @@ Window {
     x: Math.max(0, (Screen.width - width) / 2)
     y: 40
     width: 400
-    height: 450 + (root.videoPlaying ? 230 : 0) + (root.playlistExpanded ? 250 : 0)
+    height: 450 + (root.videoPlaying ? 214 : 0) + (root.playlistExpanded ? 250 : 0)
     Behavior on height { NumberAnimation { duration: 380; easing.type: Easing.OutCubic } }
     color: "transparent"
     onVisibleChanged: {
@@ -149,10 +149,10 @@ Window {
         Rectangle {
         id: playerCard
         Layout.preferredWidth: 380
-        Layout.preferredHeight: 430
+        Layout.preferredHeight: root.videoPlaying ? 644 : 430
         Layout.alignment: Qt.AlignVCenter
         width: 380
-        height: 430
+        height: root.videoPlaying ? 644 : 430
         radius: 12
         color: "#10151e"
         border.width: 1
@@ -258,6 +258,26 @@ Window {
 
                 Rectangle {
                     Layout.fillWidth: true
+                    Layout.preferredHeight: root.videoPlaying ? 214 : 0
+                    radius: 8
+                    color: "#05070b"
+                    clip: true
+                    opacity: root.videoPlaying ? 1 : 0
+                    Behavior on Layout.preferredHeight {
+                        NumberAnimation { duration: 360; easing.type: Easing.OutCubic }
+                    }
+                    Behavior on opacity { NumberAnimation { duration: 180 } }
+                    Text {
+                        anchors.centerIn: parent
+                        text: "VIDEO OUTPUT · MPV"
+                        color: "#667386"
+                        font.pixelSize: 9
+                        font.letterSpacing: 1.4
+                    }
+                }
+
+                Rectangle {
+                    Layout.fillWidth: true
                     height: 4
                     radius: 2
                     color: "#25354d"
@@ -341,31 +361,6 @@ Window {
                 }
             }
         }
-        }
-
-        Rectangle {
-            id: videoPanel
-            Layout.fillWidth: true
-            Layout.preferredWidth: 380
-            property real panelHeight: root.videoPlaying ? 214 : 0
-            Layout.preferredHeight: panelHeight
-            radius: 12
-            color: "#05070b"
-            border.width: root.videoPlaying ? 1 : 0
-            border.color: "#344154"
-            clip: true
-            opacity: root.videoPlaying ? 1 : 0
-            Behavior on panelHeight {
-                NumberAnimation { duration: 360; easing.type: Easing.OutCubic }
-            }
-            Behavior on opacity { NumberAnimation { duration: 180 } }
-            Text {
-                anchors.centerIn: parent
-                text: "VIDEO PLAYING IN MPV"
-                color: "#7f8da1"
-                font.pixelSize: 10
-                font.letterSpacing: 1.5
-            }
         }
 
         PlaylistWindow {
