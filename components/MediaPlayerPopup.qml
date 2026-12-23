@@ -28,8 +28,8 @@ Window {
     flags: Qt.Window | Qt.FramelessWindowHint
     x: Math.max(0, (Screen.width - width) / 2)
     y: 40
-    width: 550
-    height: 470
+    width: 400
+    height: 450
     color: "transparent"
     onVisibleChanged: {
         if (visible) {
@@ -139,18 +139,21 @@ Window {
         onTriggered: metadataProcess.running = true
     }
 
+    PlaylistWindow {
+        id: playlistWindow
+    }
+
     Rectangle {
         id: playerCard
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
-        width: playlistDrawer.open ? 550 : 380
+        width: 380
         height: 430
         radius: 12
         color: "#10151e"
         border.width: 1
         border.color: "#00d9ff"
         clip: true
-        Behavior on width { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
 
         HoverHandler {
             onHoveredChanged: {
@@ -291,8 +294,11 @@ Window {
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: {
                                     if (modelData.action === "playlist") {
-                                        playlistDrawer.open = !playlistDrawer.open
-                                        if (playlistDrawer.open) playlistProcess.running = true
+                                        playlistWindow.visible = !playlistWindow.visible
+                                        if (playlistWindow.visible) {
+                                            playlistWindow.raise()
+                                            playlistWindow.requestActivate()
+                                        }
                                     }
                                 }
                             }
@@ -334,70 +340,6 @@ Window {
                         }
                     }
                 }
-            }
-
-            Rectangle {
-                id: playlistDrawer
-                property bool open: false
-                property var entries: []
-                Layout.preferredWidth: open ? 170 : 0
-                Layout.fillHeight: true
-                radius: 0
-                color: "#182231"
-                border.width: open ? 1 : 0
-                border.color: "#00d9ff"
-                clip: true
-                Behavior on Layout.preferredWidth { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
-
-                ColumnLayout {
-                    anchors.fill: parent
-                    anchors.margins: 10
-                    spacing: 8
-                    opacity: playlistDrawer.open ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: 150 } }
-                    RowLayout {
-                        Layout.fillWidth: true
-                        Text { text: "PLAYLIST"; color: "#00f5ff"; font.pixelSize: 10; font.bold: true }
-                        Item { Layout.fillWidth: true }
-                        Text {
-                            text: "×"
-                            color: "#a6b5c5"
-                            font.pixelSize: 17
-                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: playlistDrawer.open = false }
-                        }
-                    }
-                    ListView {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        clip: true
-                        model: playlistDrawer.entries
-                        spacing: 5
-                        delegate: Text {
-                            required property string modelData
-                            width: ListView.view.width
-                            text: modelData.split("/").pop()
-                            color: "#d3dce8"
-                            font.pixelSize: 10
-                            elide: Text.ElideRight
-                        }
-                        ScrollBar.vertical: ScrollBar { }
-                    }
-                    Text {
-                        text: playlistDrawer.entries.length + " tracks"
-                        color: "#7f8da1"
-                        font.pixelSize: 9
-                    }
-                }
-            }
         }
-
-        Process {
-            id: playlistProcess
-            command: ["sh", "-lc", "playlist=$(jq -r '.defaultPlaylist // \"/Pool/playlist.m3u\"' \"$HOME/.config/quickshell/media-config.json\" 2>/dev/null); [ -n \"$playlist\" ] || playlist=/Pool/playlist.m3u; [ -r \"$playlist\" ] && grep -v '^#' \"$playlist\" | sed '/^[[:space:]]*$/d' || true"]
-            stdout: StdioCollector {
-                onStreamFinished: playlistDrawer.entries = text.trim().length ? text.trim().split("\n") : []
-            }
-        }
-
     }
 }
