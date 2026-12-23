@@ -92,6 +92,7 @@ Window {
 
     Process {
         id: cavaProcess
+        // CAVA expects a filesystem path, not the file:// URL returned by Qt.resolvedUrl().
         command: ["cava", "-p", Quickshell.shellPath("media-cava.conf")]
         running: root.visible
         stdout: SplitParser {
@@ -212,8 +213,10 @@ Window {
                             cache: true
                             visible: status === Image.Ready
                         }
+
                     }
 
+                    // Keep the 48-bar circular spectrum geometry and live CAVA levels intact.
                     Repeater {
                         model: 48
                         delegate: Rectangle {
@@ -258,6 +261,7 @@ Window {
                     Text { text: root.trackLength > 0 ? root.formatTime(root.trackLength) : "--:--"; color: "#7f8da1"; font.pixelSize: 9; font.family: "monospace" }
                 }
 
+                // Two matched three-column rows keep each utility icon centered over its transport control.
                 RowLayout {
                     Layout.fillWidth: true
                     Layout.leftMargin: 42
