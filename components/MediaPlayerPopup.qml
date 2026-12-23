@@ -377,7 +377,7 @@ Window {
 
     Process {
         id: videoDetectionProcess
-        command: ["sh", "-lc", "player=$(playerctl -l 2>/dev/null | while IFS= read -r p; do [ \"$(playerctl -p \"$p\" status 2>/dev/null)\" = Playing ] && { printf '%s' \"$p\"; break; }; done); [ -n \"$player\" ] || player=$(playerctl -l 2>/dev/null | head -n1); [ \"$player\" = mpv ] || { echo false; exit; }; [ -S /tmp/qwackify-mpv.sock ] || { echo false; exit; }; printf '%s\\n' '{\"command\":[\"get_property\",\"current-tracks/video\"]}' | socat - UNIX-CONNECT:/tmp/qwackify-mpv.sock 2>/dev/null | head -n1 | jq -r 'if .error == \"success\" and .data != null then true else false end'"]
+        command: ["sh", "-lc", "mpv_player=$(playerctl -l 2>/dev/null | grep '^mpv' | head -n1); [ -n \"$mpv_player\" ] && [ \"$(playerctl -p \"$mpv_player\" status 2>/dev/null)\" = Playing ] || { echo false; exit; }; [ -S /tmp/qwackify-mpv.sock ] || { echo false; exit; }; printf '%s\\n' '{\"command\":[\"get_property\",\"current-tracks/video\"]}' | socat - UNIX-CONNECT:/tmp/qwackify-mpv.sock 2>/dev/null | head -n1 | jq -r 'if .error == \"success\" and .data != null then true else false end'"]
         stdout: StdioCollector {
             onStreamFinished: root.videoPlaying = text.trim() === "true"
         }
