@@ -149,10 +149,14 @@ Window {
         Rectangle {
         id: playerCard
         Layout.preferredWidth: 380
-        Layout.preferredHeight: root.videoPlaying ? 644 : 430
+        property real cardHeight: root.videoPlaying ? 644 : 430
+        Layout.preferredHeight: cardHeight
         Layout.alignment: Qt.AlignVCenter
         width: 380
-        height: root.videoPlaying ? 644 : 430
+        height: cardHeight
+        Behavior on cardHeight {
+            NumberAnimation { duration: 360; easing.type: Easing.OutCubic }
+        }
         radius: 12
         color: "#10151e"
         border.width: 1
@@ -258,12 +262,13 @@ Window {
 
                 Rectangle {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: root.videoPlaying ? 214 : 0
+                    property real panelHeight: root.videoPlaying ? 214 : 0
+                    Layout.preferredHeight: panelHeight
                     radius: 8
                     color: "#05070b"
                     clip: true
                     opacity: root.videoPlaying ? 1 : 0
-                    Behavior on Layout.preferredHeight {
+                    Behavior on panelHeight {
                         NumberAnimation { duration: 360; easing.type: Easing.OutCubic }
                     }
                     Behavior on opacity { NumberAnimation { duration: 180 } }
