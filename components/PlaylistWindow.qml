@@ -9,9 +9,8 @@ Item {
     id: root
 
     property bool expanded: false
-    property real panelHeight: expanded ? 250 : 0
+    property real panelHeight: expanded ? 132 : 0
     property var entries: []
-    signal closeRequested()
 
     Layout.preferredWidth: 380
     Layout.preferredHeight: panelHeight
@@ -45,8 +44,8 @@ Item {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: 14
-            spacing: 10
+            anchors.margins: 10
+            spacing: 5
 
             RowLayout {
                 Layout.fillWidth: true
@@ -58,15 +57,9 @@ Item {
                 }
                 Item { Layout.fillWidth: true }
                 Text {
-                    text: "×"
-                    color: "#a6b5c5"
-                    font.pixelSize: 20
-                    MouseArea {
-                        anchors.fill: parent
-                        anchors.margins: -6
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.closeRequested()
-                    }
+                    text: root.entries.length + " tracks"
+                    color: "#7f8da1"
+                    font.pixelSize: 10
                 }
             }
 
@@ -78,10 +71,11 @@ Item {
                 Layout.fillHeight: true
                 clip: true
                 model: root.entries
-                spacing: 7
+                spacing: 3
                 delegate: Text {
                     required property string modelData
                     width: playlistView.width
+                    height: 19
                     text: modelData.split("/").pop()
                     color: "#d3dce8"
                     font.pixelSize: 11
@@ -91,11 +85,6 @@ Item {
                 ScrollBar.vertical: ScrollBar { }
             }
 
-            Text {
-                text: root.entries.length + " tracks"
-                color: "#7f8da1"
-                font.pixelSize: 10
-            }
         }
     }
 
