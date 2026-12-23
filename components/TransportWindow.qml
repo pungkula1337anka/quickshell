@@ -76,7 +76,6 @@ Window {
             Layout.fillWidth: true
             placeholderText: "Ange startpunkt"
             color: "#cdd6f4"
-            placeholderTextColor: "#6c7086"
             font.pixelSize: 14
             selectByMouse: true
             background: Rectangle {
