@@ -401,11 +401,6 @@ Window {
         }
         }
 
-        PlaylistWindow {
-            id: playlistPanel
-            expanded: root.playlistExpanded
-            onCloseRequested: root.playlistExpanded = false
-        }
     }
 
     Process {
