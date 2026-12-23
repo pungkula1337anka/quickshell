@@ -104,7 +104,7 @@ Item {
         id: playlistProcess
         command: ["sh", "-lc", "playlist=$(jq -r '.defaultPlaylist // \"/Pool/playlist.m3u\"' \"$HOME/.config/quickshell/media-config.json\" 2>/dev/null); [ -n \"$playlist\" ] || playlist=/Pool/playlist.m3u; [ -r \"$playlist\" ] && grep -v '^#' \"$playlist\" | sed '/^[[:space:]]*$/d' || true"]
         stdout: StdioCollector {
-            onStreamFinished: root.entries = text.trim().length ? text.trim().split("\\n") : []
+            onStreamFinished: root.entries = text.trim().length ? text.trim().split("\n") : []
         }
     }
 }
